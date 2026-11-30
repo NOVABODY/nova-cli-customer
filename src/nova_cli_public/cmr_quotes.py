@@ -69,6 +69,7 @@ class Line(Closed):
 
 
 class Submit(Closed):
+    no_charge_confirmed: bool = Field(default=False, description='Confirm that the customer will not be charged. Set true only after explicit confirmation. A $0 quote is then approved without DSP approval. / Confirma que no se cobrará al cliente. Usa true solo después de la confirmación explícita. Una cotización de $0 se aprueba sin la aprobación del DSP.')
     source: Literal['capacity', 'service_writer'] = 'service_writer'
     vehicle_id: Record
     capacity_award_van_id: Record | None = None
@@ -176,6 +177,8 @@ def execute(client, name, arguments):
         query = values
     elif name == 'submit_cmr_quote':
         body = values
+        if not request.no_charge_confirmed:
+            body.pop('no_charge_confirmed')
     else:
         path += '/' + str(values.pop('quote_id'))
         if name == 'withdraw_cmr_quote':
@@ -246,6 +249,7 @@ SPECS = [
 ]
 DESCRIPTIONS = {name: 'Read or change a CMR/CNMR quote. Submit integer parts_cents and labor_cents. Read rush quotes with status all. Payment setup stays in Nova. After an unknown outcome, read the quote; reuse the same idempotency key for the same request. / Consulta o cambia una cotización CMR/CNMR. Envía parts_cents y labor_cents enteros. Consulta cotizaciones urgentes con status all. El pago se configura en Nova. Tras un resultado desconocido, consulta la cotización; reutiliza la misma clave de idempotencia para la misma solicitud.' for name in MODELS}
 
+DESCRIPTIONS['submit_cmr_quote'] += ' '+'Confirm that the customer will not be charged. Set true only after explicit confirmation. A $0 quote is then approved without DSP approval. / Confirma que no se cobrará al cliente. Usa true solo después de la confirmación explícita. Una cotización de $0 se aprueba sin la aprobación del DSP.'
 
 COMMANDS = [
     {'command': 'cmr-quote ' + action, 'tool': name, 'grant': 'cmr_quotes.' + grant + '.v1',

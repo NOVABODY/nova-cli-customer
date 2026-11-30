@@ -21,6 +21,9 @@ SUBMIT = {'vehicle_id': 'VAN-2', 'lines': [{'defect_id': 'FD-7', 'parts_cents': 
 
 @pytest.mark.parametrize('action,tool,values,path,result', [
     ('submit', 'submit_cmr_quote', SUBMIT, '/cmr-quotes', QUOTE),
+    ('submit', 'submit_cmr_quote', SUBMIT | {'no_charge_confirmed': True,
+        'lines': [{'defect_id': 'FD-7', 'parts_cents': 0, 'labor_cents': 0}]}, '/cmr-quotes',
+        {**QUOTE, 'status': 'decided', 'lines': [{'defect_id': 7, 'amount_cents': 0, 'decision': 'approved'}]}),
     ('get', 'get_cmr_quote', {'quote_id': 9}, '/cmr-quotes/9', QUOTE),
     ('get', 'get_cmr_quote', {'quote_id': 9}, '/cmr-quotes/9', EXPIRED),
     ('list', 'list_cmr_quotes', {'status': 'all'}, '/cmr-quotes', {'rows': [{**EXPIRED, 'status': 'closed'}], 'count': 1}),
@@ -62,12 +65,17 @@ def test_cli_and_mcp_send_the_same_quote_operation_once(monkeypatch, action, too
         assert first.kwargs['retry_auth'] is False
         assert KEY in str(first.kwargs)
     if action == 'submit':
-        assert first.kwargs['json_body'] == {'source': 'service_writer', 'vehicle_id': 2, 'lines': [{'defect_id': 7, 'parts_cents': 0, 'labor_cents': 1250, 'amount_cents': 1250}]}
+        if values.get('no_charge_confirmed'):
+            assert first.kwargs['json_body'] == {'source': 'service_writer', 'vehicle_id': 2,
+                'no_charge_confirmed': True,
+                'lines': [{'defect_id': 7, 'parts_cents': 0, 'labor_cents': 0, 'amount_cents': 0}]}
+        else:
+            assert first.kwargs['json_body'] == {'source': 'service_writer', 'vehicle_id': 2, 'lines': [{'defect_id': 7, 'parts_cents': 0, 'labor_cents': 1250, 'amount_cents': 1250}]}
     if action == 'decide':
         assert first.kwargs['json_body'] == {'decision': 'approved', 'expected_amount_cents': 1250}
 
 
-@pytest.mark.parametrize('change', [{'vehicle_id': True}, {'vehicle_id': 'VAN-0'}, {'lines': []},
+@pytest.mark.parametrize('change', [{'no_charge_confirmed': 'true'}, {'no_charge_confirmed': 1}, {'vehicle_id': True}, {'vehicle_id': 'VAN-0'}, {'lines': []},
     {'lines': [{'defect_id': 7, 'parts_cents': 0, 'labor_cents': True, 'amount_cents': True}]}, {'idempotency_key': 'bad'}, {'force': True}])
 def test_invalid_quote_never_reaches_transport(change):
     from nova_cli_public import cmr_quotes
@@ -172,3 +180,18 @@ def test_mcp_quote_keeps_submitted_amount_and_omits_planning_range():
             assert 'estimate_min_cents' not in reply.content[0].text
             assert 'estimate_max_cents' not in reply.content[0].text
     asyncio.run(check())
+
+
+def test_zero_quote_confirmation_survives_real_client_transport(monkeypatch):
+    from nova_cli_public import cmr_quotes
+    from nova_cli_public.client import ApiClient, Response
+    from nova_cli_public.config import Profile
+    api = ApiClient(Profile('audit', 'https://nova.example/api'), None)
+    api.access_token = 'synthetic'
+    result = {**QUOTE, 'status': 'decided', 'lines': [{'defect_id': 7, 'amount_cents': 0, 'decision': 'approved'}]}
+    send = Mock(return_value=Response(201, {}, result))
+    monkeypatch.setattr(api, '_send', send)
+    assert cmr_quotes.execute(api, 'submit_cmr_quote', {'vehicle_id': 2, 'no_charge_confirmed': True,
+        'lines': [{'defect_id': 7, 'parts_cents': 0, 'labor_cents': 0}], 'idempotency_key': KEY}) == result
+    assert send.call_count == 1 and send.call_args.kwargs['headers']['Idempotency-Key'] == KEY
+    assert send.call_args.kwargs['json_body']['no_charge_confirmed'] is True
