@@ -1084,3 +1084,14 @@ cobrará al cliente por las reparaciones. La API aprueba el trabajo sin la
 aprobación del DSP. Omite el campo o usa false para cotizaciones con cargo.
 Se mantienen los permisos, el consentimiento, la configuración de pagos y las
 reglas de idempotencia existentes.
+
+
+Repair-line editing does not accept `estimated_price`. Submit mechanical CMR/CNMR
+prices with `submit_cmr_quote`, using the work order, parts and labor. An existing
+repair line does not replace the quote or block submission. Final-price and
+progress edits keep their existing permissions.
+
+La edición de líneas de reparación no acepta `estimated_price`. Envía los precios
+CMR/CNMR con `submit_cmr_quote`, con la orden de trabajo, piezas y mano de obra.
+Una línea de reparación existente no sustituye la cotización ni impide su envío.
+Los cambios de precio final y avance conservan sus permisos actuales.

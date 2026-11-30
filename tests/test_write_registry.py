@@ -67,10 +67,10 @@ class Client:
             {"display_title": "New title", "expected_updated_at": "2026-10-23T00:00:00Z"},
         ),
         (
-            ["work-order", "line-items", "update", "WO-1", "2", "--estimated-price", "12.30"],
+            ["work-order", "line-items", "update", "WO-1", "2", "--final-price", "12.30"],
             "update_work_order_line_item",
-            {"wo_id": "WO-1", "line_item_id": "2", "estimated_price": "12.30"},
-            {"estimated_price": "12.30"},
+            {"wo_id": "WO-1", "line_item_id": "2", "final_price": "12.30"},
+            {"final_price": "12.30"},
         ),
     ],
 )

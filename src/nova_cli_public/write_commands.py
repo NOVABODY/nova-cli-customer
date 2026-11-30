@@ -170,7 +170,6 @@ WRITE_COMMANDS = [
             (["line_item_id"], {}),
             (["--title"], {}),
             (["--description"], {}),
-            (["--estimated-price"], {"type": "parse_decimal_arg"}),
             (["--final-price"], {"type": "parse_decimal_arg"}),
             (["--billing-type"], {}),
             (["--ro-id"], {"type": "int"}),
