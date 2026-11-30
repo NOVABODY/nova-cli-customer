@@ -1066,3 +1066,21 @@ comprueba el rol, la organización, el consentimiento y la elegibilidad del tall
 Para trabajo urgente, usa también `is_rush: true` y `rush_acknowledged: true`
 después de aceptar el aviso. Consulta la solicitud antes de repetir una operación
 cuyo resultado no conoces.
+
+
+### No-charge CMR quotes / Cotizaciones CMR sin cargo
+
+For a quote whose parts and labor total $0, set `no_charge_confirmed: true` in
+the CLI JSON (`cmr-quote submit --data`) or the local/hosted MCP request only
+after the user confirms that the customer will not be charged for the repairs.
+The API automatically approves the work without DSP approval. Keep this field
+omitted or false for priced quotes. A missing confirmation or a positive quote
+with this flag is refused by the coordinated API change. Existing permissions,
+consent, payment setup and idempotency rules still apply.
+
+Para una cotización con un total de piezas y mano de obra de $0, usa
+`no_charge_confirmed: true` solo después de que el usuario confirme que no se
+cobrará al cliente por las reparaciones. La API aprueba el trabajo sin la
+aprobación del DSP. Omite el campo o usa false para cotizaciones con cargo.
+Se mantienen los permisos, el consentimiento, la configuración de pagos y las
+reglas de idempotencia existentes.
