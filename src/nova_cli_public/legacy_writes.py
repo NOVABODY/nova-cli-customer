@@ -274,7 +274,6 @@ def cmd_work_order_line_items_update(args: argparse.Namespace) -> Any:
         {
             "title": args.title,
             "description": args.description,
-            "estimated_price": args.estimated_price,
             "final_price": args.final_price,
             "billing_type": args.billing_type,
             "ro_id": args.ro_id,

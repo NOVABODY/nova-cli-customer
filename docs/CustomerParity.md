@@ -52,7 +52,7 @@ line decision. The API checks the role, organization, amount, and quote state.
 
 ```sh
 nova cmr-quote list --status all --defect-ids 7 --defect-ids 8
-nova cmr-quote submit --data '{"vehicle_id":"VAN-2","lines":[{"defect_id":"FD-7","amount_cents":1250}]}' --idempotency-key 12345678-1234-4234-8234-123456789abc
+nova cmr-quote submit --data '{"vehicle_id":"VAN-2","work_order_id":"WO-1","lines":[{"defect_id":"FD-7","parts_cents":250,"labor_cents":1000}]}' --idempotency-key 12345678-1234-4234-8234-123456789abc
 nova cmr-quote decide 9 --defect-id FD-7 --decision approved --expected-amount-cents 1250
 ```
 
