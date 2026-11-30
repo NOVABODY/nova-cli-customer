@@ -1070,13 +1070,13 @@ cuyo resultado no conoces.
 
 ### No-charge CMR quotes / Cotizaciones CMR sin cargo
 
-For a quote whose parts and labor total $0, set `no_charge_confirmed: true` in
-the CLI JSON (`cmr-quote submit --data`) or the local/hosted MCP request only
-after the user confirms that the customer will not be charged for the repairs.
-The API automatically approves the work without DSP approval. Keep this field
-omitted or false for priced quotes. A missing confirmation or a positive quote
-with this flag is refused by the coordinated API change. Existing permissions,
-consent, payment setup and idempotency rules still apply.
+If the total quote price is $0, confirm that the customer will not be charged
+for the repairs. Then set `no_charge_confirmed: true` in the CLI JSON
+(`cmr-quote submit --data`) or the MCP request. The API approves the work without
+DSP approval. Omit this field or set it to false for a quote with a positive
+price. The API rejects a $0 quote without confirmation. The API also rejects a
+positive quote with this field set to true. Existing permissions, consent,
+payment setup, and idempotency rules still apply.
 
 Para una cotización con un total de piezas y mano de obra de $0, usa
 `no_charge_confirmed: true` solo después de que el usuario confirme que no se
