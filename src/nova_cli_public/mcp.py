@@ -195,7 +195,7 @@ def create_server(service, *, file_root=None, announcements=None):
                         structuredContent={"error": {"code": exc.code}},
                         content=[types.TextContent(type="text", text=f"Use {command}, or open the order in Nova. / Usa {command}, o abre la orden en Nova.")])
                 return error(exc.code)
-            reset = cursor_reset_detail(exc) if name.startswith("events_") else None
+            reset = cursor_reset_detail(exc) if name.startswith("events_") or name == "list_action_events" else None
             if reset:
                 return error("cursor_expired", reset)
             if name in WRITE_TOOLS and exc.code == "outcome_unknown":

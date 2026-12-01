@@ -632,3 +632,8 @@ salir sin cargo. El defecto permanece gris al final de la lista con quién lo
 retiró y cuándo. El personal de Nova Fora se reserva el derecho de revisar la
 van después de las reparaciones para confirmar que el defecto se dejó sin
 cambios. Consulta el paquete si el resultado no se conoce antes de otro intento.
+
+| `nova actions list` | `list_actions` | remote_read | `nova:read` |
+| `nova actions get` | `get_action` | remote_read | `nova:read` |
+| `nova actions events` | `list_action_events` | remote_read | `nova:read` |
+| `nova actions webhooks` | `list_action_webhooks` | remote_read | `nova:read` |

@@ -12,6 +12,10 @@ PDF_ROUTES = {
 }
 
 READ_ROUTES = {
+    r'/actions': 'actions.list.v1',
+    r'/actions/cmr-line-[1-9][0-9]{0,18}': 'actions.get.v1',
+    r'/action-events': 'action_events.list.v1',
+    r'/action-webhooks': 'action_webhooks.list.v1',
     r"/defects/report(?:/options|/export\.csv|/export\.xlsx)?": "reports.vendor_defects.get.v1",
     '/defect-bundle-offers/staff/pricing-vendors': 'capacity.vendor_pricing.list.v1',
     '/defect-bundle-offers/staff/profiles': 'capacity.profiles.list.v1',
