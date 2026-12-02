@@ -18,6 +18,7 @@ def test_discovery_needs_no_profile_credentials_or_network(capsys, monkeypatch):
     monkeypatch.setattr(cli, "client_from_args", forbidden)
     monkeypatch.setattr(cli, "profile_from_args", forbidden)
     result = manifest(capsys)
+    assert "pending_vendor_acceptance" in result["result_guidance"]
     assert result["authorization"] == "not_checked"
     assert result["full_customer_parity"] is False
     assert result["legacy_customer_parity"] is True
