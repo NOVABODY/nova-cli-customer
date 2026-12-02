@@ -240,7 +240,7 @@ def test_missing_output_folder_returns_structured_cli_error(tmp_path, monkeypatc
     captured = capsys.readouterr()
     result = json.loads(captured.err)
     assert result['ok'] is False and 'Check the output folder' in result['error']
-    assert 'Revisa la carpeta de salida' in result['error'] and 'Traceback' not in captured.err
+    assert 'Check the output folder' in result['error'] and 'Traceback' not in captured.err
     assert not captured.out and list(tmp_path.iterdir()) == []
 
 

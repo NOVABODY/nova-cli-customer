@@ -10,7 +10,7 @@ from nova_cli_public.errors import UsageError
 def pave_read(args, field, prefix, template):
     reference = getattr(args, field)
     if not re.fullmatch(rf"(?:{prefix}-)?[0-9]+", reference):
-        raise UsageError("Use a record ID. / Use un ID de registro.")
+        raise UsageError("Use a record ID.")
     return handlers.client_from_args(args).request("GET", template.format(reference))
 
 
@@ -56,12 +56,12 @@ def inspection_read(args, tool):
 READ_COMMANDS = [
     {
         'command': 'defect list-photos', 'tool': 'list_defect_photos', 'grant': 'defects.photos.list.v1',
-        'description': 'Read stored photo references. / Consulta las referencias de fotos guardadas.',
+        'description': 'Read stored photo references.',
         'groups': [], 'arguments': [(['defect_id'], {})], 'handler': photo_references,
     },
     {
         "command": "inspection list", "tool": "list_inspections", "grant": "inspections.list.v1",
-        "description": "List permitted inspections. / Consulta las inspecciones permitidas.", "groups": [],
+        "description": "List permitted inspections.", "groups": [],
         "arguments": [(["--dsp-id"], {}), (["--vehicle-id"], {}),
             (["--date-from"], {"type": "iso_date_arg"}), (["--date-to"], {"type": "iso_date_arg"}),
             (["--result"], {"choices": ["passed", "flagged", "conditional", "incomplete"]}),
@@ -72,13 +72,13 @@ READ_COMMANDS = [
     },
     {
         "command": "inspection get", "tool": "get_inspection", "grant": "inspections.get.v1",
-        "description": "Read a permitted inspection. / Consulta una inspección permitida.", "groups": [],
+        "description": "Read a permitted inspection.", "groups": [],
         "arguments": [(["inspection_id"], {})],
         "handler": lambda args: inspection_read(args, "get_inspection"),
     },
     {
         "command": "body-repair pave-image", "tool": "download_body_repair_pave_image", "image_read": True,
-        "description": "Read a Body repair PAVE image. / Consulta una imagen PAVE de reparación de carrocería.",
+        "description": "Read a Body repair PAVE image.",
         "grant": "body_repair.pave.images.read.v1", "groups": [],
         "arguments": [(["--storage-key"], {"required": True}),
             (["--category"], {"required": True, "choices": ["panel", "damage", "side", "vehicle"]}),
@@ -87,14 +87,14 @@ READ_COMMANDS = [
     },
     {
         "command": "body-repair documentation", "tool": "download_body_repair_documentation", "document_kind": "documentation",
-        "description": "Read the Body repair documentation ZIP. / Consulta el ZIP de documentación de reparación de carrocería.",
+        "description": "Read the Body repair documentation ZIP.",
         "grant": "body_repair.documents.documentation.read.v1", "groups": [],
         "arguments": [(["request_ref"], {}), (["--out"], {"required": True}), (["--lang"], {"choices": ["en", "es"], "default": "en"})],
         "handler": lambda args: body_documents.download(args, "documentation"),
     },
     {
         "command": "body-repair invoice", "tool": "download_body_repair_invoice", "document_kind": "invoice",
-        "description": "Read the available Body repair invoice or receipt PDF. / Consulta el PDF disponible de la factura o el recibo de reparación de carrocería.",
+        "description": "Read the available Body repair invoice or receipt PDF.",
         "grant": "body_repair.documents.invoice.read.v1", "groups": [],
         "arguments": [(["request_ref"], {}), (["--out"], {"required": True})],
         "handler": lambda args: body_documents.download(args, "invoice"),
@@ -193,7 +193,7 @@ READ_COMMANDS = [
             (["--limit"], {"type": "int"}),
             (["--status"], {}),
             (["--vendor-workshop-id"], {}),
-            (["--vendor-workshop-ids"], {"help": "Selected workshop IDs, separated by commas. / ID de talleres seleccionados, separados por comas."}),
+            (["--vendor-workshop-ids"], {"help": "Selected workshop IDs, separated by commas."}),
             (["--dsp-id"], {}),
             (["--vehicle-id"], {}),
         ],

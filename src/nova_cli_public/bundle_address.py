@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from nova_cli_public.errors import ApiError
 
 READ, WRITE = 'get_bundle_dropoff_address', 'update_bundle_dropoff_address'
-UNKNOWN = 'The outcome is unknown. Read the bundle address before trying again. / El resultado no se conoce. Consulta la dirección del paquete antes de intentar de nuevo.'
+UNKNOWN = 'The outcome is unknown. Read the bundle address before trying again.'
 
 
 class Query(BaseModel):
@@ -51,7 +51,7 @@ def execute(client, name, arguments):
             raise ValueError('Address not confirmed')
     except (ValueError, TypeError):
         raise ApiError(UNKNOWN, code='outcome_unknown') if name == WRITE else ApiError(
-            'Invalid bundle address response. / Respuesta de dirección del paquete no válida.') from None
+            'Invalid bundle address response.') from None
     return value
 
 
@@ -63,10 +63,10 @@ def command(args):
 
 COMMANDS = [
     {'command': 'bundle-address get', 'tool': READ, 'grant': 'capacity.dropoff_address.get.v1',
-     'description': 'Read the bundle drop-off address. / Consulta la dirección de entrega del paquete.',
+     'description': 'Read the bundle drop-off address.',
      'arguments': [(['ref'], {})], 'groups': [], 'handler': command, 'defaults': {'bundle_address_tool': READ}},
     {'command': 'bundle-address set', 'tool': WRITE, 'grant': 'capacity.dropoff_address.update.v1',
-     'description': 'Change the address for all bundle vans before scheduling. Save the shop profile only with explicit choice and profile access. / Cambia la dirección de todas las vans del paquete antes de programar. Guarda el perfil del taller solo con una selección explícita y acceso al perfil.',
+     'description': 'Change the address for all bundle vans before scheduling. Save the shop profile only with explicit choice and profile access.',
      'arguments': [(['ref'], {}), (['--delivery-address'], {'required': True}), (['--save-profile'], {'action': 'store_true'})],
      'groups': [], 'handler': command, 'defaults': {'bundle_address_tool': WRITE},
      'scope': 'nova:read nova:write', 'effect': 'remote_write'},

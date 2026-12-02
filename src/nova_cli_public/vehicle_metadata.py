@@ -47,7 +47,7 @@ class Metadata(BaseModel):
     @model_validator(mode='after')
     def require_data(self):
         if not self.model_fields_set:
-            raise ValueError('Enter van data. / Introduce los datos del van.')
+            raise ValueError('Enter van data.')
         return self
 
 
@@ -92,7 +92,7 @@ def run(args):
                 raise ValueError()
             data = json.loads(data)
         except ValueError as exc:
-            raise UsageError("Use a JSON object of at most 64 KiB. / Usa un objeto JSON de 64 KiB como máximo.") from exc
+            raise UsageError("Use a JSON object of at most 64 KiB.") from exc
     if args.vehicle_tool == "create_vehicle":
         value = Create.model_validate({"data": data})
         return legacy_reads.client_from_args(args).request("POST", "/vehicles",
@@ -105,13 +105,13 @@ def run(args):
 COMMANDS = [
     {"command": "vehicle create", "tool": "create_vehicle", "grant": "vehicles.create.v1",
      "scope": "nova:read nova:write", "effect": "remote_write",
-     "arguments": [(["--data"], {"required": True, "help": "JSON object with van data. / Objeto JSON con los datos del van."})],
+     "arguments": [(["--data"], {"required": True, "help": "JSON object with van data."})],
      "groups": [], "handler": run, "defaults": {"vehicle_tool": "create_vehicle"}},
     {"command": "vehicle decode-vin", "tool": "decode_vehicle_vin", "grant": "vehicles.decode_vin.v1",
      "arguments": [(["vin"], {})], "groups": [], "handler": run,
      "defaults": {"vehicle_tool": "decode_vehicle_vin"}},
     {"command": "vehicle update", "tool": "update_vehicle", "grant": "vehicles.update.v1",
      "scope": "nova:read nova:write", "effect": "remote_write",
-     "arguments": [(["vehicle_id"], {}), (["--data"], {"required": True, "help": "JSON object with van data. / Objeto JSON con los datos del van."})],
+     "arguments": [(["vehicle_id"], {}), (["--data"], {"required": True, "help": "JSON object with van data."})],
      "groups": [], "handler": run, "defaults": {"vehicle_tool": "update_vehicle"}},
 ]

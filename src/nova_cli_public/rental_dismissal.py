@@ -18,13 +18,13 @@ def run(args):
             raise ValueError()
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError) as exc:
-        raise ApiError('The dismissal outcome is unknown. Read the repair request before another attempt. / El resultado es desconocido. Consulta la solicitud de reparación antes de otro intento.', code='outcome_unknown') from exc
+        raise ApiError('The dismissal outcome is unknown. Read the repair request before another attempt.', code='outcome_unknown') from exc
     return value
 
 
 COMMANDS = [{
     'command': 'repair-request dismiss-rental-routing', 'tool': 'dismiss_rental_routing',
-    'description': 'Dismiss a rental routing reminder. / Descarta un aviso de asignación de alquiler.',
+    'description': 'Dismiss a rental routing reminder.',
     'grant': 'repair_requests.rental_routing.dismiss.v1', 'scope': 'nova:read nova:write', 'effect': 'remote_write',
     'arguments': [(['rr_id'], {})], 'groups': [], 'handler': run, 'defaults': {},
 }]

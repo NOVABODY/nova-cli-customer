@@ -222,13 +222,13 @@ def browser_code(origin, timeout=180, operations=None, scope="nova:read", manual
 
     if manual:
         redirect_uri = "http://127.0.0.1/oauth/callback"
-        print("Open this URL in your browser. / Abra esta URL en su navegador.", file=sys.stderr)
+        print("Open this URL in your browser.", file=sys.stderr)
         print(authorization_url(redirect_uri), file=sys.stderr)
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("error", getpass.GetPassWarning)
                 returned = getpass.getpass(
-                    "Paste the final callback URL. / Pegue la URL final de retorno: "
+                    'Paste the final callback URL. '
                 )
             parsed = urlsplit(returned)
             pairs = parse_qsl(parsed.query, strict_parsing=True, max_num_fields=5)
@@ -240,15 +240,14 @@ def browser_code(origin, timeout=180, operations=None, scope="nova:read", manual
                     or fields.get("iss") != origin or not 1 <= len(fields.get("code", "")) <= 2048):
                 raise ValueError()
         except (ValueError, TypeError, EOFError, getpass.GetPassWarning):
-            raise AuthError("Sign-in was not completed. / No se completó el inicio de sesión.") from None
+            raise AuthError("Sign-in was not completed.") from None
         return fields["code"], verifier, redirect_uri
 
     try:
         listener = Server(("127.0.0.1", 0), Callback)
     except OSError:
         raise AuthError(
-            "Cannot open a local callback. Run nova auth login --manual. / "
-            "No se puede abrir un retorno local. Ejecute nova auth login --manual."
+            "Cannot open a local callback. Run nova auth login --manual."
         ) from None
     with listener as server:
         redirect_uri = f"http://127.0.0.1:{server.server_port}/oauth/callback"
@@ -258,7 +257,7 @@ def browser_code(origin, timeout=180, operations=None, scope="nova:read", manual
         except Exception:  # noqa: BLE001 - launcher errors may contain the authorization URL
             opened = False
         if not opened:
-            raise AuthError("Cannot open the browser. Run nova auth login --manual. / No se puede abrir el navegador. Ejecute nova auth login --manual.")
+            raise AuthError("Cannot open the browser. Run nova auth login --manual.")
         while not outcome and time.monotonic() < deadline:
             server.timeout = max(0.01, deadline - time.monotonic())
             server.handle_request()

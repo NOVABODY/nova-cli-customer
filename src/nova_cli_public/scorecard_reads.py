@@ -72,16 +72,16 @@ def run(args):
             raise ValueError()
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError):
-        raise ApiError('Invalid vendor score response. / Respuesta de calificación del proveedor no válida.') from None
+        raise ApiError('Invalid vendor score response.') from None
     return value
 
 
 COMMANDS = []
 for action, tool, grant, description in [
-    ('pending-feedback', 'list_pending_vendor_feedback', 'vendor_scorecard.pending_feedback.list.v1', 'Read repairs that need a rating. / Consulta las reparaciones que necesitan una calificación.'),
-    ('problem-reports', 'list_vendor_problem_reports', 'vendor_scorecard.problem_reports.list.v1', 'Read vendor repair problem reports. / Consulta los informes de problemas de reparación del proveedor.'),
-    ('get', 'get_vendor_scorecard', 'vendor_scorecard.get.v1', 'Read vendor repair scores. / Consulta las calificaciones de reparación del proveedor.'),
-    ('benchmarks', 'get_vendor_scorecard_benchmarks', 'vendor_scorecard.benchmarks.get.v1', 'Read vendor repair score comparisons. / Consulta las comparaciones de calificaciones de reparación de proveedores.'),
+    ('pending-feedback', 'list_pending_vendor_feedback', 'vendor_scorecard.pending_feedback.list.v1', 'Read repairs that need a rating.'),
+    ('problem-reports', 'list_vendor_problem_reports', 'vendor_scorecard.problem_reports.list.v1', 'Read vendor repair problem reports.'),
+    ('get', 'get_vendor_scorecard', 'vendor_scorecard.get.v1', 'Read vendor repair scores.'),
+    ('benchmarks', 'get_vendor_scorecard_benchmarks', 'vendor_scorecard.benchmarks.get.v1', 'Read vendor repair score comparisons.'),
 ]:
     COMMANDS.append({'command': 'vendor-scorecard ' + action, 'tool': tool, 'grant': grant,
         'description': description, 'groups': [], 'handler': run, 'defaults': {'scorecard_tool': tool},

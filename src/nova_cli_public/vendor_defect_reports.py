@@ -29,17 +29,17 @@ class Filters(Empty):
     dsp_id: Id | None = None
     vendor_workshop_id: Id | None = None
     external_vendor_id: Id | None = None
-    critical: bool | None = Field(default=None, description='Saved report-time criticality. Omit for all. / Criticidad guardada al reportar. Omite para incluir todas.')
-    date_basis: Literal['reported', 'sent'] = Field(default='reported', description='Use sent for provider-accepted external emails. Reported uses defect report dates. / Usa sent para correos externos aceptados por el proveedor. Reported usa fechas de reporte.')
-    relationship: Literal['all', 'reported', 'assigned'] = Field(default='all', description='Use assigned for enrolled-shop vendor counts. Dates remain defect report dates. / Usa assigned para cantidades por taller registrado. Las fechas son las de reporte del defecto.')
+    critical: bool | None = Field(default=None, description='Saved report-time criticality. Omit for all.')
+    date_basis: Literal['reported', 'sent'] = Field(default='reported', description='Use sent for provider-accepted external emails. Reported uses defect report dates.')
+    relationship: Literal['all', 'reported', 'assigned'] = Field(default='all', description='Use assigned for enrolled-shop vendor counts. Dates remain defect report dates.')
     ownership_group: Literal['branded', 'rental', 'dsp_owned'] | None = None
     search: Annotated[str, Field(max_length=200)] | None = None
-    max_rows: Annotated[int, Field(ge=1, le=10000)] = Field(default=10000, description='JSON row cap. Counts and exports cover the full population. / Límite de filas JSON. Las cantidades y exportaciones incluyen toda la población.')
+    max_rows: Annotated[int, Field(ge=1, le=10000)] = Field(default=10000, description='JSON row cap. Counts and exports cover the full population.')
 
     @model_validator(mode='after')
     def dates_and_vendor(self):
         if self.date_to < self.date_from or (self.vendor_workshop_id and self.external_vendor_id):
-            raise ValueError('Check the dates and select one vendor. / Revisa las fechas y selecciona un taller.')
+            raise ValueError('Check the dates and select one vendor.')
         return self
 
 
@@ -105,10 +105,10 @@ def run(args):
             Report.model_validate(value)
         except ValueError:
             from .errors import ApiError
-            raise ApiError('Invalid report response. / Respuesta de informe no válida.') from None
+            raise ApiError('Invalid report response.') from None
     elif not isinstance(value, dict) or not isinstance(value.get('vendors'), list) or not isinstance(value.get('external_vendors'), list):
         from .errors import ApiError
-        raise ApiError('Invalid report options. / Opciones de informe no válidas.')
+        raise ApiError('Invalid report options.')
     return value
 
 
@@ -137,10 +137,10 @@ def arguments(model):
 
 
 COMMANDS = [{'command': 'report vendor-defects' + suffix, 'tool': name,
-    'description': description + ' Site administrators only. / Solo administradores del sitio.',
+    'description': description + ' Site administrators only.',
     'grant': GRANT, 'groups': [], 'handler': run, 'defaults': {'vendor_report_tool': name},
     'arguments': arguments(MODELS[name])}
     for name, suffix, description in [
-        ('get_vendor_defect_report', '', 'Read vendor defect counts and rows. / Lee cantidades y filas de defectos por taller.'),
-        ('get_vendor_defect_report_options', '-options', 'Read report choices. / Lee las opciones del informe.'),
-        ('export_vendor_defect_report', '-export', 'Read a CSV or Excel report. Limit: 2 MiB. / Lee un informe CSV o Excel. Límite: 2 MiB.')]]
+        ('get_vendor_defect_report', '', 'Read vendor defect counts and rows.'),
+        ('get_vendor_defect_report_options', '-options', 'Read report choices.'),
+        ('export_vendor_defect_report', '-export', 'Read a CSV or Excel report. Limit: 2 MiB.')]]

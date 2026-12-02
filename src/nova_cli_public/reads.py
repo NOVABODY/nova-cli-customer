@@ -143,13 +143,13 @@ def register_commands(root_subparsers):
 
 def _inspection_reference(value):
     if not 1 <= int(value.rsplit('-', 1)[-1]) <= 2147483647:
-        raise ValueError('Use a positive record ID. / Usa un ID de registro positivo.')
+        raise ValueError('Use a positive record ID.')
     return value
 
 
 def _inspection_date_order(value, info):
     if info.data.get('date_from') and value < info.data['date_from']:
-        raise ValueError('Use an end date on or after the start date. / Usa una fecha final igual o posterior a la fecha inicial.')
+        raise ValueError('Use an end date on or after the start date.')
     return value
 
 
@@ -615,13 +615,13 @@ def validate_response(name, value):
         type(value.get('page')) is not int or value['page'] < 1
         or type(value.get('per_page')) is not int or not 1 <= value['per_page'] <= 100
     ):
-        raise ApiError('Invalid inspection page. / Página de inspecciones no válida.')
+        raise ApiError('Invalid inspection page.')
     if name == 'list_defect_photos' and (
         not isinstance(value, dict) or not isinstance(value.get('items'), list)
         or any(not isinstance(row, dict) for row in value['items'])
         or type(value.get('total')) is not int or value['total'] < 0
     ):
-        raise ApiError('Invalid photo response. / Respuesta de fotos no válida.')
+        raise ApiError('Invalid photo response.')
     core = {
         "list_vehicles": ("id",),
         "get_vehicle": ("id",),

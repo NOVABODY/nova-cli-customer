@@ -198,7 +198,6 @@ client support; the server checks current account access.
 | `nova vendor-scorecard benchmarks` | `get_vendor_scorecard_benchmarks` | remote_read | `nova:read` |
 | `nova fmc-company list` | `list_fmc_companies` | remote_read | `nova:read` |
 
-
 Inspection confirmations are off until the DSP enables them. Enabling the DSP
 setting does not enroll any recipient or alter other notification preferences.
 Use `inspection-confirmation set-settings DSP-7 --enabled` to enable the DSP;
@@ -253,16 +252,11 @@ the profile stays unchanged. Read after an uncertain outcome before trying again
 New connections need explicit consent. Service-account credentials can edit the
 bundle destination, but cannot save the profile because its API does not admit them.
 
-
 Use `defect-routing shops --vehicle-id VAN-7 --repair-type mechanical` to check the shop's
 `eligible_for_repair_type` value. Use the existing `defect-review approve FD-7 --vendor-workshop-id 3`
 for an unapproved defect. Use `defect-routing resume RR-7 --vendor-workshop-id 3` for an open request.
 Both new tools require fresh consent for `vendor_workshops.list.v1` and `repair_requests.route.v1`.
 A successful approval can wait for rental approval; inspect the returned routing state.
-
-Usa `defect-routing shops` para comprobar los talleres elegibles. Usa `defect-review approve` para
-aprobar un defecto pendiente y `defect-routing resume` para asignar una solicitud abierta.
-Los permisos existentes no incluyen estas operaciones nuevas. Autoriza la conexión de nuevo.
 
 | Command | MCP tool | Effects | Scope |
 | --- | --- | --- | --- |
@@ -286,7 +280,6 @@ Los permisos existentes no incluyen estas operaciones nuevas. Autoriza la conexi
 
 See [Body quote workflow](BodyQuotes.md) for shop quote commands and permissions.
 See [bought bundle shop steps](BundleShopSteps.md) for safe actions and browser handoffs.
-Consulta los [pasos del paquete](BundleShopSteps.md) para las acciones y el enlace al navegador.
 | `nova vendor-scorecard rate-work-order` | `rate_work_order` | remote_write | `nova:read nova:write` |
 | `nova vendor-scorecard request-correction` | `request_work_order_correction` | remote_write | `nova:read nova:write` |
 | `nova vendor-scorecard rate-body-repair` | `rate_body_repair` | remote_write | `nova:read nova:write` |
@@ -329,27 +322,12 @@ Get the user's explicit approval before setting it to true.
 `negative_attribute` selects a weak point. Attribute choices are turnaround time,
 communication, professionalism, work quality and price.
 
-`escalate` tiene el valor predeterminado false. Con true, la calificación cuenta
-para el criterio de un segundo proveedor. Puede abrir un caso
-`SCORECARD_SECOND_VENDOR` para el personal de la plataforma Nova. Obtén la
-aprobación explícita del usuario antes de usar true. `reason` explica la
-calificación; `impressive_attribute` indica un punto positivo y
-`negative_attribute` un punto negativo.
-
 Errors preserve the distinction between invalid choices (400), sign-in (401),
 permission refusal (403), missing repair (404), repair state/custody/deadline
 conflict (409), schema errors (422), and unavailable body ratings (503). Repeated
 submissions use native update/supersession; there is no duplicate-rating error.
 An uncertain response requires reading the repair before another attempt. Writes
 are never retried automatically.
-
-Confirma la calificación con el usuario antes de enviarla. Para pedir al taller
-que repare el trabajo de nuevo, confirma también la solicitud de corrección.
-Esta solicitud vuelve a abrir la orden o crea trabajo de corrección y requiere
-un motivo y el permiso de corrección. Las calificaciones normales usan el permiso
-de envío. Usa un máximo de 1000 caracteres para el motivo. No mezcles los campos
-de carrocería con los de una orden de trabajo. Consulta la reparación después
-de un resultado desconocido antes de intentar de nuevo.
 
 Commands: `nova vendor-scorecard rate-work-order WO-7`,
 `nova vendor-scorecard request-correction WO-7 --reason "Repair the finish"`,
@@ -377,7 +355,7 @@ See [DSP Body repair decisions](../README.md#dsp-body-repair-decisions) for quot
 `nova auth login` includes `announcements` with current public features and repair
 offers. Run `nova announcements --json` or MCP `get_announcements` to refresh it.
 The feed needs no credentials and never grants permissions or authorizes a repair.
-Local MCP initialization includes the same bilingual feed. Check promotion expiry
+Local MCP initialization includes the same announcement feed. Check promotion expiry
 and all terms before acting. An unavailable feed does not stop login or connection.
 
 The feed also advertises Nova's Markdown skill library through `skill_library_url`.
@@ -400,12 +378,9 @@ Read the defect first and use its exact `updated_at` value. The MCP tool is `set
 The dedicated consent is `defects.category.update.v1`; existing title-edit consent does not permit category changes.
 Supported values: AMR, CMR, CNMR, Body, PM, Tires, Detailing, Netradyne. A correction does not reroute work or rewrite quotes or billing.
 
-Solo los administradores del sitio pueden cambiar la categoría de reparación. Consulta primero el defecto y usa su valor exacto de `updated_at`.
-El permiso es `defects.category.update.v1`. El cambio queda registrado y no cambia el taller, los presupuestos ni la facturación existentes.
-
 | `nova bundle-shop reject` | `reject_cmr_bundle` | remote_write | `nova:read nova:write` |
 
-### Inspection quality review / Revisión de calidad de inspecciones
+### Inspection quality review
 
 | Command | MCP tool | Effects | Scope |
 |---|---|---|---|
@@ -445,24 +420,6 @@ owns the item can use it, and Nova sends no push or email. Each command needs it
 dedicated operation consent. Read the review before another attempt when a change
 outcome is unknown.
 
-Los administradores del sitio pueden revisar inspecciones de la plataforma. `set`
-guarda el resultado y un comentario opcional como borrador: nada cambia para el DSP ni
-el taller hasta que completes la revisión. `--comment ""` borra el comentario y
-`unset` borra el borrador. `preview` muestra lo que hará completar la revisión sin
-cambiar nada. `complete` obtiene una vista previa, muestra sus efectos y completa con
-su token; usa `--preview-token` para completar una vista previa que ya revisaste. Si
-un defecto cambió después de la vista previa, no se aplica nada, se muestran los
-nuevos efectos y el comando se detiene sin reintentar. La herramienta
-`complete_inspection_review` requiere el `preview_token` de
-`preview_inspection_review`. Un hallazgo no válido después del plazo de decisión solo
-afecta la puntuación. Los cambios de categoría mantienen el taller y los precios.
-Cada inspector puede consultar su propia calidad y comentarios. `feedback-summary`
-devuelve los comentarios sin ver, la última revisión y la puntuación. `feedback-seen`
-marca un comentario propio como visto; no se envían notificaciones push ni correos.
-Cada comando requiere su permiso específico. Consulta la revisión antes de otro
-intento si no se conoce el resultado de un cambio.
-
-
 Inspection queue filters: `--status unreviewed|in_progress|completed|all`,
 `--dsp-id`, `--inspector-id`, `--station-code`, `--submitted-since` (a time with a time
 zone), `--has-critical`, `--limit` (default 50, maximum 200), and `--offset` (default 0).
@@ -474,16 +431,6 @@ inspectors read their own. Only the inspector who owns an item can mark it seen
 (admins and service accounts get 403). Use `offset + limit` to request
 the next page. MCP uses the same field names with underscores, for example
 `submitted_since` and `inspector_id`.
-
-Filtros de la cola: `--status unreviewed|in_progress|completed|all`, `--dsp-id`,
-`--inspector-id`, `--station-code`, `--submitted-since` (con zona horaria),
-`--has-critical`, `--limit` (50 por defecto, máximo 200) y `--offset` (0 por defecto).
-Los comentarios aceptan `--inspector-id`, `--days` (30 por defecto), `--verdict`
-(`corrections` por defecto), `--unseen`, `--limit` y `--offset`. La calidad también usa
-30 días por defecto. El resumen acepta `--inspector-id` y
-`--days`; los administradores deben indicar `--inspector-id`. Solo el inspector al que
-pertenece un comentario puede marcarlo como visto. Usa `offset + limit` para solicitar la página siguiente.
-Las herramientas MCP usan los mismos nombres de campo con guiones bajos.
 
 ### Customer operation availability
 
@@ -515,7 +462,6 @@ the DSP price threshold. Bundles are excluded. Manual acceptance remains
 available, and existing accepted work is unchanged. An uncertain write is never
 retried automatically: read the setting before trying again.
 
-
 Site admins can set a private AMR or CMR bundle name with
 `nova bundle name REF "Monday fleet"`. Use `nova bundle name REF ""` to clear it.
 The name has a maximum of 120 characters. Only site admins can read the name
@@ -544,18 +490,10 @@ The local MCP tools use the same fields: `attachments`, `reuse_evidence_id`,
 `line`, and `file`. Existing role, tenant, and explicit write-consent rules apply.
 After an unknown write result, read the evidence before another attempt.
 
-Para cada defecto rechazado, usa `capacity-evidence upload --kind decline --lines N`.
-Envía el primer archivo con `--content-type` y `--content-base64`. Añade hasta nueve
-archivos con `--attachments`. Cada archivo tiene un límite de 10 MiB. La autorización
-y la evidencia pendiente usan un archivo. Para reutilizar pruebas de la misma van,
-usa `--reuse-evidence-id ID` sin contenido ni archivos nuevos. Se crea una entrega
-independiente. El personal revisa un defecto con `--line N`; el rechazo requiere
-`--note`. Lee un archivo con `--file N`. El archivo 1 es el original. Las herramientas
 MCP locales usan los mismos campos y permisos. Si no se conoce el resultado de un
 cambio, consulta la evidencia antes de otro intento.
 
-Evidence uploads accept up to 10 files. Each file and all files combined must be at most 50 MiB after base64 decoding. / Las cargas de evidencia admiten hasta 10 archivos. Cada archivo y todos los archivos juntos deben tener como máximo 50 MiB después de decodificar base64.
-
+Evidence uploads accept up to 10 files. Each file and all files combined must be at most 50 MiB after base64 decoding.
 
 ## AMR draft prices
 
@@ -577,8 +515,6 @@ unknown, read the bundle before trying again. Explicit write consent is required
 
 Select one or more stations for a visit or a recurring schedule. Set `workshop_id` for shop schedules. Omit it for platform schedules. The server checks your role and station access. Read the schedule after an unknown write result before you try again.
 
-Selecciona una o más estaciones para una visita o un programa recurrente. Usa `workshop_id` para programas del taller. Omítelo para programas de la plataforma. El servidor comprueba tu rol y acceso a las estaciones. Lee el programa después de un resultado desconocido antes de intentar de nuevo.
-
 | Command | Local MCP tool | Effect | Scope |
 | --- | --- | --- | --- |
 | `nova inspection-schedule stations` | `list_inspection_stations` | remote_read | `nova:read` |
@@ -588,7 +524,6 @@ Selecciona una o más estaciones para una visita o un programa recurrente. Usa `
 | `nova inspection-schedule recurrences` | `list_inspection_recurrences` | remote_read | `nova:read` |
 | `nova inspection-schedule create-recurrence` | `create_inspection_recurrence` | remote_write | `nova:read nova:write` |
 | `nova inspection-schedule update-recurrence` | `update_inspection_recurrence` | remote_write | `nova:read nova:write` |
-
 
 ## Vendor bundle defaults and generation
 
@@ -609,7 +544,6 @@ Use `nova bundle pricing-vendors` to read public vendor references. Set
 All recipients see the same saved price. Default changes affect future bundles.
 Read current state before another attempt after an uncertain write.
 
-
 ### Remove an undecided AMR defect
 
 Use `capacity-evidence removal-preview --ref REF --unit N --number N` to read
@@ -621,17 +555,6 @@ it does not improve the 50% no-charge exit test. Removed defects remain gray
 at the end of the defect list with the removal actor and time. Nova Fora staff
 reserve the right to review the van after repairs to confirm that the defect
 was left as-is. Read the bundle after an unknown outcome before another attempt.
-
-Para retirar un defecto AMR sin decisión, consulta primero
-`capacity-evidence removal-preview --ref REF --unit N --number N`.
-Muestra el aviso y obtiene confirmación explícita. Usa la misma revisión y
-versión del aviso, y un ID de solicitud único, con
-`capacity-evidence remove-defect`. No requiere un archivo de la FMC. Retira
-solo esta reparación y su cargo guardado; no mejora el requisito del 50% para
-salir sin cargo. El defecto permanece gris al final de la lista con quién lo
-retiró y cuándo. El personal de Nova Fora se reserva el derecho de revisar la
-van después de las reparaciones para confirmar que el defecto se dejó sin
-cambios. Consulta el paquete si el resultado no se conoce antes de otro intento.
 
 | `nova actions list` | `list_actions` | remote_read | `nova:read` |
 | `nova actions get` | `get_action` | remote_read | `nova:read` |

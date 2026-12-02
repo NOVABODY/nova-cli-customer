@@ -16,23 +16,23 @@ def target(method, path, query, json_body, raw_body, limit):
             or set(query or {}) - {'lang'} or (query or {}).get('lang', 'en') not in ('en', 'es')
             or json_body is not None or raw_body is not None
             or type(limit) is not int or not 1 <= limit <= MAX_BYTES):
-        raise UsageError('Use the named documentation ZIP read. / Usa la lectura del ZIP de documentación.')
+        raise UsageError('Use the named documentation ZIP read.')
 
 
 def read(response, limit):
     if (response.status != 200 or response.headers.get('Content-Type', '').split(';')[0].strip().lower() != MIME
             or response.headers.get('Content-Encoding', 'identity').lower() != 'identity'):
-        raise ApiError('Nova did not return a documentation ZIP. / Nova no devolvió un ZIP de documentación.')
+        raise ApiError('Nova did not return a documentation ZIP.')
     length = response.headers.get('Content-Length')
     if length is not None and (len(length) > 8 or not length.isascii() or not length.isdigit()):
-        raise ApiError('Invalid ZIP length. / Longitud de ZIP no válida.')
+        raise ApiError('Invalid ZIP length.')
     if length is not None and int(length) > limit:
-        raise ApiError('ZIP exceeds the byte limit. / El ZIP supera el límite de bytes.', code='archive_too_large')
+        raise ApiError('ZIP exceeds the byte limit.', code='archive_too_large')
     raw = response.read(limit + 1)
     if len(raw) > limit:
-        raise ApiError('ZIP exceeds the byte limit. / El ZIP supera el límite de bytes.', code='archive_too_large')
+        raise ApiError('ZIP exceeds the byte limit.', code='archive_too_large')
     if length is not None and len(raw) != int(length):
-        raise ApiError('Incomplete ZIP transfer. / Transferencia de ZIP incompleta.')
+        raise ApiError('Incomplete ZIP transfer.')
     try:
         # Bound directory allocation before ZipFile parses it; ZIP64/multidisk are not emitted.
         end = raw.rfind(b'PK\x05\x06', max(0, len(raw) - 65557))
@@ -67,5 +67,5 @@ def read(response, limit):
             if not 1 <= pdfs <= 3 or notes > 1 or pdfs + notes != count:
                 raise ValueError
     except (ValueError, struct.error, zipfile.BadZipFile, RuntimeError, NotImplementedError, EOFError, UnicodeError, OverflowError):
-        raise ApiError('Invalid documentation ZIP. / ZIP de documentación no válido.') from None
+        raise ApiError('Invalid documentation ZIP.') from None
     return raw

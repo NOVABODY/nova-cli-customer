@@ -6,8 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 TOOL = 'get_open_quotes_report'
 PATH = '/dashboards/reports/open-quotes'
 GRANT = 'reports.open_quotes.get.v1'
-DESCRIPTION = ('Read open body and CMR quotes. Site administrators only. / '
-               'Lee las cotizaciones abiertas de carrocería y CMR. Solo administradores del sitio.')
+DESCRIPTION = ('Read open body and CMR quotes. Site administrators only.')
 Kind = Literal['body', 'body_revision', 'cmr']
 Count = Annotated[int, Field(ge=0)]
 

@@ -7,7 +7,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from nova_cli_public.defect_reviews import positive_reference
 from nova_cli_public.errors import ApiError
 
-UNKNOWN = 'The change outcome is unknown. Read the setting before trying again. / El resultado no se conoce. Consulta el ajuste antes de intentar de nuevo.'
+UNKNOWN = 'The change outcome is unknown. Read the setting before trying again.'
 READ = 'get_vendor_cmr_auto_accept'
 WRITE = 'set_vendor_cmr_auto_accept'
 
@@ -48,7 +48,7 @@ def execute(client, name, arguments):
             raise ValueError('Setting was not recorded')
     except (ValueError, TypeError):
         raise ApiError(UNKNOWN, code='outcome_unknown') if name == WRITE else ApiError(
-            'Invalid vendor setting. / Ajuste del proveedor no válido.') from None
+            'Invalid vendor setting.') from None
     return value
 
 
@@ -69,7 +69,7 @@ COMMANDS = [
      'groups': [], 'handler': run, 'defaults': {'vendor_cmr_auto_accept_tool': name},
      **({'scope': 'nova:read nova:write', 'effect': 'remote_write'} if name == WRITE else {})}
     for action, name, operation, description in [
-        ('get', READ, 'get', 'Read same-van CMR/CNMR automatic acceptance. / Consulta la aceptación automática de CMR/CNMR para la misma van.'),
-        ('set', WRITE, 'update', 'Set same-van CMR/CNMR automatic acceptance. Bundles are excluded. / Cambia la aceptación automática de CMR/CNMR para la misma van. No se aplica a los paquetes.'),
+        ('get', READ, 'get', 'Read same-van CMR/CNMR automatic acceptance.'),
+        ('set', WRITE, 'update', 'Set same-van CMR/CNMR automatic acceptance. Bundles are excluded.'),
     ]
 ]

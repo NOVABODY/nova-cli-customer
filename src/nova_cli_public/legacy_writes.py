@@ -123,14 +123,14 @@ def custody_photos(args, body):
     files = getattr(args, 'photo_file', None) or []
     photos = body.get('photos', [])
     if not isinstance(photos, list) or len(photos) + len(files) > 12:
-        raise UsageError('Use at most 12 photos. / Usa un máximo de 12 fotos.')
+        raise UsageError('Use at most 12 photos.')
     mode = body.get('evidence_mode')
     if mode not in (None, 'mileage_and_photos', 'full_inspection'):
-        raise UsageError('Select a valid evidence mode. / Selecciona un modo de evidencia válido.')
+        raise UsageError('Select a valid evidence mode.')
     if files and (type(body.get('mileage')) is not int or not 0 <= body['mileage'] <= 2_000_000):
-        raise UsageError('Enter valid mileage before upload. / Introduce un millaje válido antes de cargar.')
+        raise UsageError('Enter valid mileage before upload.')
     if files and mode == 'full_inspection':
-        raise UsageError('Use the submitted inspection. / Usa la inspección enviada.')
+        raise UsageError('Use the submitted inspection.')
     if files:
         body['photos'] = photos + [upload_evidence(args, path, 'vehicle_checkout', args.vehicle_id)
                                   for path in files]
@@ -213,12 +213,12 @@ def cmd_work_order_schedule(args: argparse.Namespace) -> Any:
             or any(type(value) is not int or not 1 <= value <= 2147483647 for value in values)
             or len(set(values)) != len(values)
         ):
-            raise UsageError("Use 100 or fewer different positive numeric defect IDs in each list. / Usa hasta 100 ID numéricos positivos diferentes por lista.")
+            raise UsageError("Use 100 or fewer different positive numeric defect IDs in each list.")
         selected[kind] = values
         if values:
             body[f"{kind}_defect_ids"] = values
     if set(selected["include"]) & set(selected["exclude"]):
-        raise UsageError("Do not add and remove the same defect. / No añadas y elimines el mismo defecto.")
+        raise UsageError("Do not add and remove the same defect.")
     if not body:
         raise UsageError("Provide a schedule field; omitted fields are preserved.")
     return client_from_args(args).request(
@@ -623,11 +623,11 @@ def read_json_text(path):
         descriptor = os.open(Path(path).expanduser(), os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0))
         with os.fdopen(descriptor, 'rb') as source:
             if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
-                raise UsageError("Use a regular JSON file. / Use un archivo JSON normal.")
+                raise UsageError("Use a regular JSON file.")
             try:
                 text = source.read(limit + 1).decode('utf-8')
             except UnicodeDecodeError:
-                raise UsageError("Use UTF-8 JSON. / Use JSON UTF-8.") from None
+                raise UsageError("Use UTF-8 JSON.") from None
     if len(text.encode('utf-8')) > limit:
-        raise UsageError("Use JSON of at most 1 MiB. / Use JSON de 1 MiB como máximo.")
+        raise UsageError("Use JSON of at most 1 MiB.")
     return text

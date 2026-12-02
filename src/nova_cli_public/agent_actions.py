@@ -81,13 +81,13 @@ def run(args):
 COMMANDS = []
 for command, tool, operation, arguments, description in [
     ('actions list', 'list_actions', 'actions.list.v1', [(['--after'], {'type': 'int', 'default': 0}), (['--limit'], {'type': 'int', 'default': 100})],
-     'Read CMR quote actions. / Consulta las acciones de cotizaciones de CMR.'),
+     'Read CMR quote actions.'),
     ('actions get', 'get_action', 'actions.get.v1', [(['action_key'], {})],
-     'Read current action state. / Consulta el estado actual de una acción.'),
+     'Read current action state.'),
     ('actions events', 'list_action_events', 'action_events.list.v1', [(['--after'], {}), (['--limit'], {'type': 'int', 'default': 100})],
-     'Read action changes. Capture the head before a snapshot. / Consulta los cambios de acciones. Guarda el cursor antes de crear una instantánea.'),
+     'Read action changes. Capture the head before a snapshot.'),
     ('actions webhooks', 'list_action_webhooks', 'action_webhooks.list.v1', [],
-     'Read webhook delivery status. Approve receivers in Nova web settings. / Consulta el estado de envío. Autoriza los receptores en los ajustes web de Nova.'),
+     'Read webhook delivery status. Approve receivers in Nova web settings.'),
 ]:
     COMMANDS.append({'command': command, 'tool': tool, 'grant': operation, 'description': description,
         'arguments': arguments, 'groups': [], 'handler': run, 'defaults': {'action_tool': tool}})

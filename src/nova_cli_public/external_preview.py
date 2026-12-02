@@ -30,13 +30,13 @@ def run(args):
             raise ValueError()
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError) as exc:
-        raise ApiError('Invalid repair options response. / Respuesta de opciones de reparación no válida.') from exc
+        raise ApiError('Invalid repair options response.') from exc
     return value
 
 
 COMMANDS = [{
     'command': 'repair-request preview-external-vendor-options', 'tool': 'preview_repair_request_external_vendor_options',
-    'description': 'Read external repair provider options before a request exists. / Consulta opciones de proveedores de reparación externos antes de crear una solicitud.',
+    'description': 'Read external repair provider options before a request exists.',
     'grant': 'repair_requests.external_vendor_options.preview.v1', 'scope': 'nova:read', 'effect': 'remote_read',
     'arguments': [(['--' + name.replace('_', '-')], {'required': field.is_required(), **({} if field.is_required() else {'default': field.default})})
                   for name, field in Preview.model_fields.items()],

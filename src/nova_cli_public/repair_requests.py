@@ -46,10 +46,10 @@ def validate(name, value):
     if not isinstance(value, dict) or (name == 'list_repair_requests' and (
             not isinstance(value.get('items'), list) or any(not isinstance(row, dict) for row in value['items'])
             or type(value.get('total')) is not int or value['total'] < 0)):
-        raise ApiError('Invalid repair request response. / Respuesta de solicitud de reparación no válida.')
+        raise ApiError('Invalid repair request response.')
     if name.endswith('_options') and (any(not isinstance(value.get(key), list) for key in ('items', 'related_defects', 'contacts'))
             or 'default_contact_user_id' not in value or 'unavailable_reason' not in value):
-        raise ApiError('Invalid repair options response. / Respuesta de opciones de reparación no válida.')
+        raise ApiError('Invalid repair options response.')
     return value
 
 

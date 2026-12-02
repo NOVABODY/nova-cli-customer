@@ -47,7 +47,7 @@ def test_cli_and_mcp_submit_exact_version_once(monkeypatch, decision):
             assert not tools[bundle_schedules.WRITE].annotations.readOnlyHint
             assert 'For an AMR follow-up, approval confirms the dates.' in tools[bundle_schedules.WRITE].description
             assert 'The shop is charged at pickup.' in tools[bundle_schedules.WRITE].description
-            assert 'El cargo al taller se realiza en la recogida.' in tools[bundle_schedules.WRITE].description
+            assert 'El cargo al taller se realiza en la recogida.' not in tools[bundle_schedules.WRITE].description
             read = await sdk.call_tool(bundle_schedules.READ, {})
             assert read.structuredContent['rows'][0]['schedule']['version'] == SCHEDULE['version']
             assert read.structuredContent['rows'][0]['visit_number'] == 2
@@ -86,7 +86,7 @@ def test_cli_help_explains_follow_up_charge_timing(capsys):
     help_text = ' '.join(capsys.readouterr().out.split())
     assert 'For an AMR follow-up, approval confirms the dates.' in help_text
     assert 'The shop is charged at pickup.' in help_text
-    assert 'El cargo al taller se realiza en la recogida.' in help_text
+    assert 'El cargo al taller se realiza en la recogida.' not in help_text
 
 
 def test_schedule_decision_reuses_existing_customer_consent(monkeypatch):

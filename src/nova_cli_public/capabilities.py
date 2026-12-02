@@ -7,12 +7,13 @@ from nova_cli_public.errors import UsageError
 from nova_cli_public.event_commands import EVENT_LOCAL_TOOLS
 from nova_cli_public.read_routes import READ_POST_ROUTES, READ_ROUTES
 from nova_cli_public.reads import BY_COMMAND, BY_TOOL, CustomerReadService, input_model
+from nova_cli_public.result_guidance import RESULT_GUIDANCE
 from nova_cli_public.write_routes import PHOTO_COMMIT_GRANTS, WRITE_ROUTES
 
 # Only effect/usage information lives here. Arguments come from the real parser;
 # fleet input/output contracts come from the same models used during execution.
 DETAILS = {
-    "announcements": ("Read new features and repair offers. / Consulta novedades y ofertas de reparación.",
+    "announcements": ("Read new features and repair offers.",
                       ["remote_read"], "nova announcements --json"),
     "bundle-address get": ("Read the bundle drop-off address.", ["remote_read"], "nova bundle-address get DFS-B-2026-0001"),
     "bundle-address set": ("Change all bundle destinations before scheduling; optionally save the shop profile with profile access.", ["remote_write"], "nova bundle-address set DFS-B-2026-0001 --delivery-address '2 New Road'"),
@@ -261,6 +262,7 @@ def manifest(parser, selected=None):
     if not commands:
         raise UsageError("Unknown customer command. Run nova capabilities for the full list.")
     return {
+        "result_guidance": RESULT_GUIDANCE,
         "schema_version": 1,
         "client_version": __version__,
         "executables": ["nova", "nova-cli", "nova-mcp"],
@@ -294,6 +296,8 @@ def render_toc(value):
     lines.extend(f"nova {c['command']} — {c['description']}" for c in value["commands"])
     lines.extend(
         [
+            "",
+            value["result_guidance"],
             "",
             "Use --json for argument schemas, effects, scopes, and examples.",
             'Use --command "vehicle get" to inspect one command.',

@@ -17,6 +17,7 @@ from nova_cli_public.events import cursor_reset_detail
 from nova_cli_public.locking import profile_lock
 from nova_cli_public.output import emit, safe_text
 from nova_cli_public.reads import register_commands
+from nova_cli_public.result_guidance import RESULT_GUIDANCE
 from nova_cli_public.tokens import KeyringTokenStore
 
 
@@ -40,12 +41,13 @@ def globals_for(parser, *, child=False):
 
 def build_parser():
     parser = argparse.ArgumentParser(
+        epilog=RESULT_GUIDANCE,
         prog="nova", description="Nova Fora customer CLI. Use browser sign-in and permitted customer workflows."
     )
     parser.add_argument("--version", action="version", version=f"nova-cli {__version__}")
     globals_for(parser)
     commands = parser.add_subparsers(dest="command", required=True)
-    news = commands.add_parser("announcements", help="Read new features and repair offers. / Consulta novedades y ofertas de reparación.")
+    news = commands.add_parser("announcements", help="Read new features and repair offers.")
     news.set_defaults(handler=cmd_announcements)
     discovery = commands.add_parser("capabilities", help="List available commands and schemas.")
     discovery.add_argument("--command", dest="selected_command", help="Inspect one command.")
@@ -69,7 +71,7 @@ def build_parser():
                 "--scope", choices=["nova:read", "nova:read nova:write"], default="nova:read"
             )
             command.add_argument("--operations", help="Space-separated operation IDs for consent.")
-            command.add_argument("--manual", action="store_true", help="Open the sign-in URL and paste the callback URL. / Abra la URL de acceso y pegue la URL de retorno.")
+            command.add_argument("--manual", action="store_true", help="Open the sign-in URL and paste the callback URL.")
     register_commands(commands)
 
     seen = set()
@@ -173,11 +175,9 @@ def cmd_auth(args):
         "server_revoked": server_revoked,
         "disconnect_url": delegated.issuer(client.profile) + "/user-settings",
         "message": (
-            "Local credentials deleted. The server accepted the disconnect request. / "
-            "Credenciales locales eliminadas. El servidor aceptó la solicitud de desconexión."
+            "Local credentials deleted. The server accepted the disconnect request."
             if server_revoked else
-            "Local credentials deleted. Server disconnect was not confirmed. Disconnect in browser settings. / "
-            "Credenciales locales eliminadas. No se confirmó la desconexión del servidor. Desconecte en la configuración del navegador."
+            "Local credentials deleted. Server disconnect was not confirmed. Disconnect in browser settings."
         ),
     }
 
@@ -247,7 +247,7 @@ def main(argv=None):
             else:
                 grant = BY_COMMAND[args.read_command]["grant"]
                 scope = BY_COMMAND[args.read_command].get("scope", "nova:read")
-            message += f' Check account access and approved operations. Request a new connection with nova auth login --scope "{scope}" --operations "{grant}". / Comprueba el acceso de la cuenta y las operaciones aprobadas. Solicita una conexión nueva con nova auth login --scope "{scope}" --operations "{grant}".'
+            message += f' Check account access and approved operations. Request a new connection with nova auth login --scope "{scope}" --operations "{grant}".'
         code = exc.exit_code
     except KeyboardInterrupt:
         message = "Interrupted."

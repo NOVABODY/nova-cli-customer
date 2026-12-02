@@ -69,9 +69,6 @@ confirmed. Disconnect the connection in Nova account settings. A timeout does
 not restore local credentials or retry the request. The API must include the
 revocation endpoint before this client can confirm server disconnect.
 
-`auth logout` elimina la credencial local y solicita la desconexión del servidor.
-Compruebe `server_revoked`: si es false, no se confirmó la desconexión. Desconecte
-la conexión en la configuración de su cuenta de Nova. `profile remove NAME` also
 removes only the local profile and its credential. Use a separate profile for
 each Nova host. `NOVA_PUBLIC_PROFILE` can select a saved public profile.
 
@@ -210,7 +207,6 @@ MCP exposes the same named commands and reports their write effects. It does not
 expose a generic request tool. File arguments must name files; MCP does not read
 stdin. Capability discovery shows required scopes, operation IDs, and conditional
 photo-commit grants. Discovery does not establish permission to perform a change.
-
 
 ## Workshop events
 
@@ -369,7 +365,6 @@ Local MCP tools are `list_body_repair_requests` and `get_body_repair_request`.
 The list keeps the API's `items` and `total` object. These two tools read orders and do not fetch another page automatically.
 Use the separate document commands for file downloads.
 
-
 ### Body documentation ZIP
 
 `nova body-repair documentation BRR-0001 --lang es --out documentation.zip`
@@ -385,8 +380,6 @@ Read a stored Body PAVE image with `nova body-repair pave-image
 --storage-key=KEY --category panel --idx 0 --out image.bin`. Use the selected
 public profile (`--profile NAME`). PNG, JPEG and WebP bytes retain their format.
 CLI limit: 64 MiB; local MCP limit: 1 MiB. Oversize tools return a CLI command.
-Consulta una imagen PAVE guardada con el mismo comando y el perfil público
-seleccionado. Límite de CLI: 64 MiB; límite de MCP local: 1 MiB.
 The API controls scope and POST evidence holds. This command does not run a scan,
 fetch a provider URL, or change a report. Explicit image-read consent is required.
 
@@ -395,9 +388,6 @@ and `nova inspection get INS-42`. List accepts DSP/van, date, result and status 
 An omitted status uses the API's submitted default. Pagination is explicit (1–100
 rows per page); no additional pages, photos or XLSX files are fetched. Complete API
 JSON is preserved. The two named reads require explicit inspection-operation consent.
-Consulta las inspecciones permitidas con `nova inspection list` y `nova inspection get`.
-Si no se indica el estado, se usa el estado enviado de la API. Usa la página y el
-número de filas por página para consultar más resultados. No se descargan fotos ni XLSX.
 
 ### Stored photo references
 
@@ -407,11 +397,6 @@ all permitted fields. This read requires `defects.photos.list.v1` consent.
 It does not fetch a provider URL or download files. Use the existing
 `defect photos` command to download photos.
 
-Usa `nova defect list-photos FD-123` o la herramienta local MCP
-`list_defect_photos` para consultar los metadatos de fotos permitidos. La
-respuesta conserva `items`, `total` y los campos permitidos. Esta consulta
-requiere el permiso `defects.photos.list.v1`. No accede a una URL del
-proveedor ni descarga archivos. Usa `defect photos` para descargar fotos.
 Review pending defects with `nova defect-review queue --limit 50`. Read the
 history with `nova defect-review history FD-1`. Use `nova defect-review approve
 FD-1` or `nova defect-review reject FD-1 --reject-reason-code duplicate` to record
@@ -429,12 +414,6 @@ is sent to the API. Human updates accept `location` values `parking_lot`,
 check-in/check-out commands retain their handoff and evidence workflow.
 Request `vehicles.decode_vin.v1` or `vehicles.update.v1` at sign-in. Updates
 require write scope. The API controls role, tenant, mileage and field permissions.
-Consulta los datos del VIN con `nova vehicle decode-vin`. Cambia los datos
-permitidos del van con `nova vehicle update`. Los campos omitidos no cambian.
-El campo `location` acepta `parking_lot`, `offsite` y `checked_out` mediante
-la actualización nativa. Los comandos para registrar entrada y salida
-conservan su proceso de entrega y pruebas. La API aplica los permisos de
-rol, organización y campos.
 
 Set a defect cost with `nova defect set-cost FD-7 --estimated-cost 12.3450`
 or stdio MCP `set_defect_cost({"defect_id":"FD-7","estimated_cost":"12.3450"})`.
@@ -449,17 +428,11 @@ The `create_vehicle` MCP tool accepts the same closed `data` object. Request
 `vehicles.create.v1` and write scope at sign-in. Optional fields stay omitted
 unless supplied. The API owns uniqueness, role and tenant checks. Update-only
 fields and custody changes are not accepted by this command.
-Añade un van con `nova vehicle create --data`. Se requieren el ID de flota,
-VIN, matrícula, año, marca y modelo. Solicita el permiso `vehicles.create.v1`
-y el alcance de escritura. La API comprueba los permisos y los datos duplicados.
-
 
 Use `vehicle update-note VAN-7 3 --body Fixed` or `vehicle delete-note VAN-7 3`
 for a note that you can manage. Request `vehicles.notes.update.v1` or
 `vehicles.notes.delete.v1` with write consent. The API checks note ownership
 and van access. List up to 200 notes with `vehicle list-notes VAN-7 --limit 200`.
-Cambia o elimina una nota que puedas gestionar con `vehicle update-note` o
-`vehicle delete-note`. La API comprueba la autoría y el acceso al van.
 The server checks note ownership and the current connection permissions.
 Read native repair requests with `nova repair-request list`, `get RR-7`, or
 `external-vendor-options RR-7`. Stdio tools are `list_repair_requests`,
@@ -484,16 +457,12 @@ calculate metrics. Each report requires its matching `reports.*.get.v1` grant.
 
 Read Fleet Updates with `nova fleet-updates list`. Use the native kind, status, group, limit and offset filters. Resolve an existing issue with `nova fleet-issue resolve 7 keep`. The other native actions are `inactive`, `update_plate` and `plate_correct`; the API checks which actions the issue permits. An inactive action can make the van inactive. These commands do not submit unlisted van reports or reconcile the fleet. Resolution requires full write consent and `fleet_issues.resolve.v1`; listing requires `fleet_updates.list.v1`.
 
-Consulta las actualizaciones de flota con `nova fleet-updates list`. Resuelve un problema con `nova fleet-issue resolve 7 keep`. La API comprueba el rol, la organización y las acciones permitidas. La acción `inactive` puede desactivar el van. Estas operaciones no envían informes de vans no incluidos ni concilian la flota.
-
 Cancel a repair request with `repair-request cancel RR-7 --reason Done`.
 Request `repair_requests.cancel.v1` and write consent. The API cancels eligible
 child work orders and sends the existing notifications. Completed requests
 remain fulfilled; the returned status reflects the native rollup. Read the
 request after an unknown outcome before another attempt.
 Cancela una solicitud con `repair-request cancel RR-7`. La API cancela las
-órdenes de trabajo correspondientes y envía las notificaciones existentes.
-Consulta la solicitud tras un resultado desconocido antes de otro intento.
 
 Use `nova repair-request dismiss-rental-routing RR-7`, or local stdio tool
 `dismiss_rental_routing`, to dismiss an obsolete rental routing reminder.
@@ -526,9 +495,6 @@ Read the selected local day's scheduled work with
 role and tenant scope, timezone, live state, and labels. Native fields remain
 unchanged. Request `dashboards.dsp_scheduled_work.list.v1` read permission.
 
-Consulta el trabajo programado del día local con este comando o herramienta.
-Introduce la fecha del servicio. La API controla los permisos y los datos actuales.
-
 Read a daily work summary with `daily-work summary DSP-7 [--service-date YYYY-MM-DD]`
 or `get_dsp_daily_work_summary`. Omit the date to use the DSP-local previous day.
 Mark the summary as read with `daily-work acknowledge DSP-7 --service-date YYYY-MM-DD`
@@ -539,16 +505,11 @@ acknowledgment require the matching `dashboards.dsp_daily_work_summary.get.v1` a
 write consent. It stores this principal's read state. No automatic write retry occurs;
 read the summary after an unknown outcome before another attempt.
 
-Consulta un resumen diario con `daily-work summary`. Omite la fecha para consultar
-el día anterior en la zona horaria de la flota. Marca el resumen como leído con
-`daily-work acknowledge` y su fecha. Se requiere permiso completo para marcarlo.
-Consulta el resumen tras un resultado desconocido antes de otro intento.
 ### Repair rating and problem queues
 
 `list_pending_vendor_feedback` reads native repairs that still need a rating. `list_vendor_problem_reports` reads native repair problem reports. The API owns the caller's role and tenant scope, active workshop scope, the pending-rating window and clamp, status normalization, and invalid-filter behavior. Optional filters stay omitted unless supplied. Native rows and fields are retained; MCP array results use the existing `items` envelope. These tools do not submit ratings or change reports.
 
 Use `nova vendor-scorecard pending-feedback [--days 30] [--dsp-id DSP-7]` and `nova vendor-scorecard problem-reports [--vendor-workshop-id VW-7] [--status open]`.
-
 
 ### Report quality reads
 
@@ -594,7 +555,6 @@ transport. The server owns account access and current operation consent.
 
 Commands: `bundle-workflow list`, `bundle-workflow report REF`, and `bundle-workflow vans REF`.
 
-
 ### Body repair intake and capture links
 
 Use `body-repair create --data JSON` to submit a repair request. The `data`
@@ -614,12 +574,6 @@ redo links. A person must complete the scan. Provider fees can apply.
 After an unknown outcome, read the van or Body request before trying again.
 A submitted request does not prove shop acceptance or a completed scan.
 
-Envía una solicitud con `body-repair create --data JSON`. Los comandos y las
-herramientas conservan los permisos, el alcance de flota y los requisitos de
-PAVE. Una persona debe completar el escaneo. Después de un resultado desconocido,
-consulta el van o la solicitud antes de intentar de nuevo.
-
-
 ### Scan-team requests and scheduling
 
 Use `pave-scan request VAN-7` to ask the scan team to scan a van. Read
@@ -637,10 +591,6 @@ Shop agents can schedule only their own workshop. The API checks the active
 scan switch, saved PAVE link, roles and booking state. A person performs the scan.
 After `outcome_unknown`, read the current schedule before another write.
 
-Solicita un escaneo con `pave-scan request VAN-7`. El personal autorizado o el
-taller configura la fecha. Usa `request-change` para solicitar otro día.
-La fecha programada no cambia hasta que el equipo la cambie. Una persona
-debe hacer el escaneo. Consulta el programa después de un resultado desconocido.
 `nova inspection-recap report DSP_ID` reads the released first-platform recap
 within the current recipient's station scope. It cannot generate, release, or
 send a recap. `nova vendor-referral list` and `nova vendor-referral submit` use
@@ -648,7 +598,6 @@ the existing referral workflow. Submission requires `--contact-consent` and
 repeated `--repair-types` options. These actions do not scope a vendor or dispatch
 repairs. Each command and matching stdio MCP tool has its own delegated operation
 consent. Existing browser/S256 login and public profile storage are unchanged.
-
 
 `nova defect list --first-recap-dsp-id 7 --no-open-only` reads the released recap critical cohort under current recipient scope. The same optional MCP filter uses `defects.list.v1`. Membership is historical; repair status and critical labels are current. Resolved records remain unless another filter excludes them. This does not grant access to another DSP.
 
@@ -689,7 +638,6 @@ MCP exposes `list_defect_opportunities`, `accept_defect`, and `reject_defect`.
 Decisions require write access and the corresponding consent or machine
 permissions. After an unknown outcome, read the defect before another attempt.
 
-
 ## Workflow skills
 
 After sign-in, the local MCP server advertises `list_skills` and `get_skill`.
@@ -707,10 +655,6 @@ Use only file paths returned in the catalog. All 27 skills and their references
 are available to logged-in customer accounts. Clients that cache MCP tools must
 refresh discovery after updating. No public website download is required.
 
-Después de iniciar sesión, el servidor MCP local anuncia `list_skills` y
-`get_skill`. Lee el catálogo, `nova-fora-basics` y el flujo necesario para la tarea.
-Usa solo las rutas de archivo del catálogo. Las habilidades no conceden permiso
-para cambiar registros y no se instalan de forma automática.
 ### Shop Body repair quotes
 
 See [Body quote workflow](docs/BodyQuotes.md) for eligible leads, shop quotes,
@@ -724,8 +668,6 @@ consent and transport limits in the coordinated candidate release.
 See [bought bundle shop steps](docs/BundleShopSteps.md) for FMC packets,
 authorization evidence, pickup dates, zero-price exits and Nova contact. Purchase,
 initial pickup readiness and payment changes use the API response’s `browser_url`.
-Consulta los [pasos del paquete](docs/BundleShopSteps.md). La compra, la recogida
-inicial y los cambios de pago se hacen en el `browser_url` de la API.
 ## Shop ratings
 
 Read `list_pending_vendor_feedback` and select exactly one repair. Confirm the
@@ -764,27 +706,12 @@ Get the user's explicit approval before setting it to true.
 `negative_attribute` selects a weak point. Attribute choices are turnaround time,
 communication, professionalism, work quality and price.
 
-`escalate` tiene el valor predeterminado false. Con true, la calificación cuenta
-para el criterio de un segundo proveedor. Puede abrir un caso
-`SCORECARD_SECOND_VENDOR` para el personal de la plataforma Nova. Obtén la
-aprobación explícita del usuario antes de usar true. `reason` explica la
-calificación; `impressive_attribute` indica un punto positivo y
-`negative_attribute` un punto negativo.
-
 Errors preserve the distinction between invalid choices (400), sign-in (401),
 permission refusal (403), missing repair (404), repair state/custody/deadline
 conflict (409), schema errors (422), and unavailable body ratings (503). Repeated
 submissions use native update/supersession; there is no duplicate-rating error.
 An uncertain response requires reading the repair before another attempt. Writes
 are never retried automatically.
-
-Confirma la calificación con el usuario antes de enviarla. Para pedir al taller
-que repare el trabajo de nuevo, confirma también la solicitud de corrección.
-Esta solicitud vuelve a abrir la orden o crea trabajo de corrección y requiere
-un motivo y el permiso de corrección. Las calificaciones normales usan el permiso
-de envío. Usa un máximo de 1000 caracteres para el motivo. No mezcles los campos
-de carrocería con los de una orden de trabajo. Consulta la reparación después
-de un resultado desconocido antes de intentar de nuevo.
 
 Commands: `nova vendor-scorecard rate-work-order WO-7`,
 `nova vendor-scorecard request-correction WO-7 --reason "Repair the finish"`,
@@ -814,12 +741,6 @@ although it uses GET. Omit `--intake-channel-id` to keep the current channel;
 pass an empty value to clear it. MCP also accepts explicit null to clear.
 No callback, OAuth code exchange, token provisioning, token read or disconnect
 tool is exposed. No change is retried automatically after an uncertain outcome.
-
-Confirma el correo y el rol con el usuario antes de invitar. La persona invitada
-recibe el enlace por correo. Usa la aplicación web para invitaciones de plataforma.
-Abre el enlace de Slack y selecciona Permitir. El enlace caduca en minutos.
-Actualiza o vuelve a conectar y solicita otro enlace si caduca. Consulta el estado
-después del permiso en Slack. Omite el canal para conservarlo; vacío o null lo borra.
 
 Requires the matching API release. Do not release these clients ahead of it.
 The API owns role, tenant, Station, duplicate, rate-limit and consent checks.
@@ -860,18 +781,12 @@ consent/role/Station/offer-side refusal; 404 means unavailable order/quote;
 503 means unavailable Station policy. Reads retain native response fields.
 
 Body order reads surface `browser_action` with an absolute Nova web URL and
-bilingual guidance, including when `payment_url` is null. `sign_off` opens the
+English guidance, including when `payment_url` is null. `sign_off` opens the
 report page; `pay` opens the payment page. An HTTPS `payment_url` is labeled
-"Invoice or receipt / Factura o recibo" without a payment instruction. Invalid
-links are omitted with a bilingual note. Sign-off and payment must finish in the
+"Invoice or receipt" without a payment instruction. Invalid
+links are omitted with an English note. Sign-off and payment must finish in the
 browser; no write tool performs them. At `awaiting_return`, the DSP has no physical-return step.
 The shop records check-in after the payment guard. No deposit step is added.
-
-Selecciona una cotización y confirma la recogida con los permisos indicados.
-Envía `pickup_schedule_version` como `expected_version`. Consulta la orden después
-de un conflicto o resultado desconocido antes de otro intento. El crédito por
-recomendación, la aprobación final y el pago requieren el navegador. El taller
-registra la entrada del van después de comprobar el pago; el DSP no registra la devolución.
 
 Release these commands only after the matching Nova API is available.
 
@@ -900,19 +815,12 @@ The canceled-order response identifies `source_work_order_id` and
 `declined_defect_id`. No quote is sent. Read the source and returned order after
 an unknown result before any further write. The existing decline grant applies.
 
-Con la actualización coordinada de la API, usa `--defect-id` o `defect_id` en
-MCP para rechazar solo un defecto CMR/CNMR sin cotización. La API aplica el
-motivo y conserva los otros trabajos. No se envía una cotización. Consulta el
-resultado antes de otra escritura si el resultado es desconocido.
-
-
 Site admins can remove an unaccepted bundle with `remove_bundle` or
 `nova bundle remove REF`.
 Removal revokes offer links and releases reserved defects. The record and audit
 history remain. Accepted bundles return a conflict. Delegated access requires
 explicit `capacity.offers.remove.v1` write consent; existing grants do not gain it.
 Read the current bundle after an unknown outcome before trying again.
-
 
 ### Fleet repair value
 
@@ -931,7 +839,6 @@ The API route is `/v1/dashboards/reports/vehicle-availability` with
 non-admin principals receive 403. Deployment settings still govern hosted
 service-key access.
 
-
 Rush repairs require explicit cost-risk acknowledgment. Present the warning and
 obtain acknowledgment before sending `rush_acknowledged: true` with `is_rush`.
 Rush work receives priority and immediate repair before formal FMC approval;
@@ -939,8 +846,6 @@ the DSP may have to pay the full repair cost if the FMC declines. Do not infer
 acknowledgment from the rush flag. The API enforces and audits the requirement.
 
 For AMR routing outside the van's FMC relationship, inspect `defect-routing shops` with `--defect-id` and `--include-out-of-scope`. An authorized DSP owner or manager can use `defect-review approve --accept-out-of-fmc-cost` only after explicit approval that the DSP may pay the full repair cost. CLI and local MCP share this field. The API keeps the defect and billing category AMR and records the confirmation with the selected shop.
-
-Para asignar trabajo AMR a un taller sin una relación activa con la FMC, consulta la advertencia con esas opciones. Usa `--accept-out-of-fmc-cost` solo después de la aprobación explícita del costo total. La API mantiene la categoría AMR y registra la confirmación para el taller seleccionado.
 
 Fleet repair values accept `date_from` and `date_to` (CLI: `--date-from`,
 `--date-to`) as YYYY-MM-DD. Dates include both endpoints in America/New_York
@@ -979,17 +884,13 @@ Bundle pickup accepts `pickup_date` (YYYY-MM-DD), without start/end times.
 The API derives midnight through DSP/Station loadout. CLI: `bundle-shop pickup
 B-1 1 --pickup-date 2026-11-20 --estimated-return-date 2026-11-21`. Legacy
 start/end requests remain supported; do not combine them with `pickup_date`.
-This requires the coordinated API update. / La recogida de paquetes acepta
-`pickup_date` (AAAA-MM-DD), sin horas de inicio y fin. La API calcula el intervalo
-desde medianoche hasta la salida del DSP/estación. No combines la fecha con horas.
-Se requiere la actualización coordinada de la API.
+This requires the coordinated API update.
 
 Bundle readers accept `sliding_transport_minimum_v7` with the frozen
 `line_minimum_price`, marginal bands and transport. The API applies the
 minimum to each defect share; clients preserve prices and allocations without
 recalculating them. Existing v6 added-base and older pricing rules remain readable.
 This reader update must be released before the API starts producing v7 offers.
-
 
 ### Admin open quotes
 
@@ -1028,7 +929,6 @@ To request this operation, use the existing explicit `nova auth login
 
 See [Bundle routing](docs/BundleRouting.md) for vendor-bound queue results and draft destinations.
 
-
 ### Work-order prices in MCP
 
 MCP work-order results omit line estimates, final-price fields, defect cost
@@ -1037,16 +937,8 @@ to read submitted CMR quote amounts. Use `status: all` and the defect filter to 
 quotes. The default pending list does not include all submitted quotes. Updating a line estimate does not submit a quote. Ordinary CLI and
 API output retain their existing fields.
 
-Los resultados MCP de órdenes de trabajo omiten las estimaciones de línea, los
-precios finales, los costos estimados de defectos y los totales derivados de
-estimaciones. Usa `list_cmr_quotes` o `get_cmr_quote` para consultar los importes
-de cotizaciones CMR enviadas. Usa `status: all` y el filtro de defectos para incluir las cotizaciones urgentes
-autorizadas de inmediato. La lista pendiente no incluye todas las cotizaciones. Cambiar una estimación de línea no envía una cotización. Las salidas
-normales de CLI y API conservan sus campos actuales.
-
 CMR submission requires integer `parts_cents` and `labor_cents`; Nova derives the
-combined amount. El envío de CMR requiere `parts_cents` y `labor_cents` enteros;
-Nova calcula el importe total.
+combined amount.
 
 ### Send a rental repair to a shop at DSP cost
 
@@ -1058,16 +950,6 @@ caller's role, tenant, consent and the shop's other eligibility rules. For rush
 work, also set `is_rush: true` and `rush_acknowledged: true` after the rush
 warning is accepted. Read the existing request before retrying an uncertain write.
 
-Para un defecto AMR o PM, selecciona `vendor_workshop_id` y usa
-`accept_out_of_fmc_cost: true` solo después de que el DSP acepte el costo total.
-Esto permite enviar una reparación pendiente o rechazada por la compañía de
-alquiler. No registra su aprobación ni cambia la categoría del defecto. La API
-comprueba el rol, la organización, el consentimiento y la elegibilidad del taller.
-Para trabajo urgente, usa también `is_rush: true` y `rush_acknowledged: true`
-después de aceptar el aviso. Consulta la solicitud antes de repetir una operación
-cuyo resultado no conoces.
-
-
 ### No-charge CMR quotes / Cotizaciones CMR sin cargo
 
 If the total quote price is $0, confirm that the customer will not be charged
@@ -1078,23 +960,10 @@ price. The API rejects a $0 quote without confirmation. The API also rejects a
 positive quote with this field set to true. Existing permissions, consent,
 payment setup, and idempotency rules still apply.
 
-Para una cotización con un total de piezas y mano de obra de $0, usa
-`no_charge_confirmed: true` solo después de que el usuario confirme que no se
-cobrará al cliente por las reparaciones. La API aprueba el trabajo sin la
-aprobación del DSP. Omite el campo o usa false para cotizaciones con cargo.
-Se mantienen los permisos, el consentimiento, la configuración de pagos y las
-reglas de idempotencia existentes.
-
-
 Repair-line editing does not accept `estimated_price`. Submit mechanical CMR/CNMR
 prices with `submit_cmr_quote`, using the work order, parts and labor. An existing
 repair line does not replace the quote or block submission. Final-price and
 progress edits keep their existing permissions.
-
-La edición de líneas de reparación no acepta `estimated_price`. Envía los precios
-CMR/CNMR con `submit_cmr_quote`, con la orden de trabajo, piezas y mano de obra.
-Una línea de reparación existente no sustituye la cotización ni impide su envío.
-Los cambios de precio final y avance conservan sus permisos actuales.
 
 ### Vendor workshops (candidate API change)
 
@@ -1107,12 +976,6 @@ it with `nova work-order schedule WO-1 --vendor-workshop-id 2 --scheduled-at
 current defaults. External tracking requires a real RO at scheduling. Saving a
 proposal or accepting intake does not release it to workshop writers. The local
 MCP tools expose these same optional fields; API authorization remains final.
-
-Para proveedores con varios talleres activados, usa `--vendor-workshop-ids 1,2`
-para seleccionar talleres autorizados. El administrador del proveedor puede
-guardar `proposed_workshop_id` en la asignación y usar `vendor_workshop_id` al
-programar. El seguimiento externo requiere un RO real. La preparación y la
-aceptación no muestran la entrada sin taller a los asesores de servicio.
 
 ### Report a problem
 

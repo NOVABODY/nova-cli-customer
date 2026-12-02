@@ -112,7 +112,7 @@ def test_unsafe_photo_is_rejected_before_presign(tmp_path, mode, option):
     client = Client()
     words = (['vehicle', 'check-in', 'VAN-2', '--mileage', '100'] if option == '--photo-file'
              else ['work-order', 'complete', 'WO-2', '--last-mileage', '100'])
-    with pytest.raises(UsageError, match=' / '):
+    with pytest.raises(UsageError, match='Use a (?:regular image file|JPEG)'):
         run(words + [option, str(source)], client)
     assert not client.calls and not client.puts
 
