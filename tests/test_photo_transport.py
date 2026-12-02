@@ -74,7 +74,7 @@ def test_configured_origins_are_normalized(monkeypatch, origin):
 def test_invalid_configured_origin_refuses_bytes(monkeypatch, origin):
     monkeypatch.setenv('NOVA_UPLOAD_ORIGINS', origin)
     handler = HTTPS()
-    with pytest.raises(UsageError, match='NOVA_UPLOAD_ORIGINS.* / .*NOVA_UPLOAD_ORIGINS'):
+    with pytest.raises(UsageError, match='NOVA_UPLOAD_ORIGINS'):
         client(handler).put_bytes('https://nova.example/signed', b'image', content_type='image/png')
     assert not handler.calls
 

@@ -2,9 +2,9 @@
 import re
 from urllib.parse import urlsplit
 
-GUIDANCE = 'Finish sign-off or payment in the browser. / Completa la aprobación final o el pago en el navegador.'
-UNAVAILABLE = 'Link not available. / Enlace no disponible.'
-PAYMENT_LABEL = 'Invoice or receipt / Factura o recibo'
+GUIDANCE = 'Finish sign-off or payment in the browser.'
+UNAVAILABLE = 'Link not available.'
+PAYMENT_LABEL = 'Invoice or receipt'
 
 
 def valid_url(value, schemes):

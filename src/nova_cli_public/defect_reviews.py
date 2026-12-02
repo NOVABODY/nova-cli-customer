@@ -8,7 +8,7 @@ from nova_cli_public import legacy_reads
 
 def positive_reference(value):
     if not 1 <= int(value.rsplit("-", 1)[-1]) <= 2147483647:
-        raise ValueError("Use a positive record ID. / Usa un ID de registro positivo.")
+        raise ValueError("Use a positive record ID.")
     return value
 
 
@@ -30,7 +30,7 @@ class History(BaseModel):
 class Decision(History):
     reason: str | None = Field(default=None, max_length=500)
     is_rush: bool | None = None
-    rush_acknowledged: bool | None = Field(default=None, description='Confirm priority repair before FMC approval and DSP full-cost risk if declined. / Confirma la reparación prioritaria antes de la aprobación de la FMC y el riesgo de que el DSP pague el costo total.')
+    rush_acknowledged: bool | None = Field(default=None, description='Confirm priority repair before FMC approval and DSP full-cost risk if declined.')
     is_critical: bool | None = None
     key_location: str | None = Field(default=None, max_length=80)
     vendor_workshop_id: int | None = None
@@ -39,7 +39,7 @@ class Decision(History):
     dsp_contact_user_id: int | None = Field(default=None, gt=0)
     override_eligibility: bool | None = None
     accept_dsp_responsibility: bool | None = None
-    accept_out_of_fmc_cost: bool | None = Field(default=None, description="Accept the full DSP repair cost for one AMR or PM defect at the selected shop, including bypass of pending or rejected rental approval. Only set after explicit consent. / Acepta el costo total del DSP para un defecto AMR o PM en el taller seleccionado, incluida la aprobación de alquiler pendiente o rechazada. Usa esta opción solo con consentimiento explícito.")
+    accept_out_of_fmc_cost: bool | None = Field(default=None, description="Accept the full DSP repair cost for one AMR or PM defect at the selected shop, including bypass of pending or rejected rental approval. Only set after explicit consent.")
     service_station_code: str | None = Field(default=None, max_length=20)
     reject_reason_code: str | None = Field(default=None, max_length=40)
 

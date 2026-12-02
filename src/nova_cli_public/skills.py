@@ -7,9 +7,7 @@ NAME = Annotated[str, Field(pattern=r'^nova-[a-z0-9-]+$', max_length=64)]
 FILE = Annotated[str, Field(pattern=r'^(?:SKILL\.md|(?:references|templates)/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.md)$', max_length=250)]
 INSTRUCTIONS = (
     ' Use list_skills to find Nova workflows. Read nova-fora-basics with get_skill, '
-    'then read the skill and listed references needed for the task. Skills grant no permissions. / '
-    'Usa list_skills para buscar flujos de Nova. Lee nova-fora-basics con get_skill. '
-    'Después, lee la habilidad y las referencias necesarias. Las habilidades no conceden permisos.'
+    'then read the skill and listed references needed for the task. Skills grant no permissions.'
 )
 
 
@@ -67,15 +65,15 @@ def run(args):
     try:
         return validated(name, value, arguments)
     except ValueError:
-        raise ApiError('Invalid skill response. / Respuesta de habilidad no válida.') from None
+        raise ApiError('Invalid skill response.') from None
 
 
 COMMANDS = [
     {'command': 'skills list', 'tool': 'list_skills', 'grant': None, 'authenticated_guidance': True,
-     'description': 'List Nova workflow skills. / Lista habilidades de flujos de Nova.',
+     'description': 'List Nova workflow skills.',
      'arguments': [], 'groups': [], 'handler': run, 'defaults': {'skill_tool': 'list_skills'}},
     {'command': 'skills get', 'tool': 'get_skill', 'grant': None, 'authenticated_guidance': True,
-     'description': 'Read a Nova skill or listed reference. / Lee una habilidad de Nova o una referencia de la lista.',
+     'description': 'Read a Nova skill or listed reference.',
      'arguments': [(['--name'], {'required': True}), (['--file'], {'default': 'SKILL.md'})],
      'groups': [], 'handler': run, 'defaults': {'skill_tool': 'get_skill'}},
 ]

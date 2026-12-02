@@ -9,7 +9,7 @@ from nova_cli_public.errors import ApiError, UsageError
 Positive = Annotated[int, Field(ge=1, le=2147483647)]
 Key = Annotated[str, Field(min_length=1, max_length=500)]
 Phase = Literal['pickup', 'post']
-UNKNOWN = 'The outcome is unknown. Read the van or Body request before trying again. / El resultado no se conoce. Consulta el van o la solicitud de carrocería antes de intentar de nuevo.'
+UNKNOWN = 'The outcome is unknown. Read the van or Body request before trying again.'
 
 
 class Closed(BaseModel):
@@ -88,7 +88,7 @@ class Request(Reference):
     @model_validator(mode='after')
     def one_launcher_action(self):
         if self.create_from_launcher and self.cancel_from_launcher:
-            raise ValueError('Select one action. / Selecciona una acción.')
+            raise ValueError('Select one action.')
         return self
 
 
@@ -125,7 +125,7 @@ class SelectQuote(Reference):
     @model_validator(mode='after')
     def suggested_time_needs_details(self):
         if self.suggested_time is not None and self.pickup_details is None:
-            raise ValueError('Add pickup details. / Añade los datos de recogida.')
+            raise ValueError('Add pickup details.')
         return self
 
 
@@ -142,17 +142,17 @@ STEPS = {
     'confirm_body_repair_pickup': 'confirm-pickup',
     'accept_body_repair_pickup': 'accept-pickup',
 }
-REREAD = 'Read the order and pickup_schedule_version before another attempt. / Consulta la orden y pickup_schedule_version antes de otro intento.'
+REREAD = 'Read the order and pickup_schedule_version before another attempt.'
 
 
 ERRORS = {
-    400: ('invalid_logistics', 'Check the quote and pickup details. / Comprueba la cotización y los datos de recogida.'),
-    401: ('authentication_required', 'Sign in again. / Inicia sesión de nuevo.'),
-    403: ('body_repair_denied', 'Check connection consent, role and Station access. / Comprueba los permisos de la conexión, el rol y el acceso a la Station.'),
-    404: ('not_found', 'This order or quote is not available. / Esta orden o cotización no está disponible.'),
+    400: ('invalid_logistics', 'Check the quote and pickup details.'),
+    401: ('authentication_required', 'Sign in again.'),
+    403: ('body_repair_denied', 'Check connection consent, role and Station access.'),
+    404: ('not_found', 'This order or quote is not available.'),
     409: ('body_repair_conflict', REREAD),
-    422: ('invalid_arguments', 'Check the request fields. / Comprueba los campos de la solicitud.'),
-    503: ('body_repair_unavailable', 'Station policy is not available. Read before another attempt. / La política de Station no está disponible. Consulta antes de otro intento.'),
+    422: ('invalid_arguments', 'Check the request fields.'),
+    503: ('body_repair_unavailable', 'Station policy is not available. Read before another attempt.'),
 }
 
 
@@ -183,7 +183,7 @@ def execute(client, name, arguments):
     except ApiError as exc:
         if name in STEPS and exc.status == 403 and (exc.code == 'operation_requires_consent'
                 or isinstance(exc.detail, dict) and exc.detail.get('code') == 'operation_requires_consent'):
-            raise ApiError('Start a new connection and review its permissions. / Inicia una conexión nueva y revisa sus permisos.',
+            raise ApiError('Start a new connection and review its permissions.',
                 status=403, code='connection_requires_consent') from exc
         if name in STEPS and exc.status in ERRORS:
             code, message = ERRORS[exc.status]
@@ -213,18 +213,18 @@ def command(args):
                 raise ValueError()
             values[field] = json.loads(values[field])
         except (ValueError, TypeError):
-            raise UsageError('Use a JSON object of at most 64 KiB. / Usa un objeto JSON de 64 KiB como máximo.') from None
+            raise UsageError('Use a JSON object of at most 64 KiB.') from None
     return execute(client_from_args(args), name, values)
 
 
 _SPECS = [
-    ('body-repair create', 'body_repair.requests.create.v1', 'Submit a Body repair request. / Envía una solicitud de reparación de carrocería.', [(['--data'], {'required': True})]),
-    ('body-repair add-inspection-link', 'body_repair.inspection_links.add.v1', 'Add a PAVE capture link. / Añade un enlace de captura PAVE.', [(['request_ref'], {}), (['--text'], {'required': True}), (['--phase'], {'choices': ['pickup', 'post']})]),
-    ('body-repair replace-inspection-link', 'body_repair.inspection_links.replace.v1', 'Replace a PAVE capture link. / Reemplaza un enlace de captura PAVE.', [(['request_ref'], {}), (['--key'], {'required': True}), (['--url'], {'required': True})]),
-    ('body-repair request-inspection-link', 'body_repair.inspection_links.request.v1', 'Request, create, or cancel a capture link. Shop roles and order state apply. / Solicita, crea o cancela un enlace de captura. Se aplican el rol del taller y el estado de la orden.', [(['request_ref'], {}), (['--phase'], {'choices': ['pickup', 'post']}), (['--reason'], {}), (['--reason-code'], {}), (['--create-from-launcher'], {'action': 'store_true'}), (['--cancel-from-launcher'], {'action': 'store_true'})]),
-    ('body-repair select-quote', 'body_repair.quotes.select.v1', 'Select a quote. Referral credit requires the browser. / Selecciona una cotización. El crédito por recomendación requiere el navegador.', [(['request_ref'], {}), (['--quote-id'], {'required': True}), (['--pickup-details'], {}), (['--suggested-time'], {}), (['--grade'], {'type': 'int', 'choices': [3, 4, 5]}), (['--scope'], {'choices': ['new_damage']}), (['--pickup-report-id'], {'type': 'int'})]),
-    ('body-repair confirm-pickup', 'body_repair.pickup.confirm.v1', 'Confirm pickup locations. Use pickup_schedule_version as expected_version. / Confirma las ubicaciones de recogida. Usa pickup_schedule_version como expected_version.', [(['request_ref'], {}), (['--expected-version'], {'required': True, 'type': 'int'}), (['--van-location'], {'required': True}), (['--key-location'], {'required': True})] + [(['--' + field.replace('_', '-')], {}) for field in ('address', 'contact_name', 'contact_phone', 'access_notes')]),
-    ('body-repair accept-pickup', 'body_repair.pickup.accept.v1', 'Accept the shop pickup offer. Use pickup_schedule_version as expected_version. / Acepta la propuesta de recogida del taller. Usa pickup_schedule_version como expected_version.', [(['request_ref'], {}), (['--expected-version'], {'required': True, 'type': 'int'})]),
+    ('body-repair create', 'body_repair.requests.create.v1', 'Submit a Body repair request.', [(['--data'], {'required': True})]),
+    ('body-repair add-inspection-link', 'body_repair.inspection_links.add.v1', 'Add a PAVE capture link.', [(['request_ref'], {}), (['--text'], {'required': True}), (['--phase'], {'choices': ['pickup', 'post']})]),
+    ('body-repair replace-inspection-link', 'body_repair.inspection_links.replace.v1', 'Replace a PAVE capture link.', [(['request_ref'], {}), (['--key'], {'required': True}), (['--url'], {'required': True})]),
+    ('body-repair request-inspection-link', 'body_repair.inspection_links.request.v1', 'Request, create, or cancel a capture link. Shop roles and order state apply.', [(['request_ref'], {}), (['--phase'], {'choices': ['pickup', 'post']}), (['--reason'], {}), (['--reason-code'], {}), (['--create-from-launcher'], {'action': 'store_true'}), (['--cancel-from-launcher'], {'action': 'store_true'})]),
+    ('body-repair select-quote', 'body_repair.quotes.select.v1', 'Select a quote. Referral credit requires the browser.', [(['request_ref'], {}), (['--quote-id'], {'required': True}), (['--pickup-details'], {}), (['--suggested-time'], {}), (['--grade'], {'type': 'int', 'choices': [3, 4, 5]}), (['--scope'], {'choices': ['new_damage']}), (['--pickup-report-id'], {'type': 'int'})]),
+    ('body-repair confirm-pickup', 'body_repair.pickup.confirm.v1', 'Confirm pickup locations. Use pickup_schedule_version as expected_version.', [(['request_ref'], {}), (['--expected-version'], {'required': True, 'type': 'int'}), (['--van-location'], {'required': True}), (['--key-location'], {'required': True})] + [(['--' + field.replace('_', '-')], {}) for field in ('address', 'contact_name', 'contact_phone', 'access_notes')]),
+    ('body-repair accept-pickup', 'body_repair.pickup.accept.v1', 'Accept the shop pickup offer. Use pickup_schedule_version as expected_version.', [(['request_ref'], {}), (['--expected-version'], {'required': True, 'type': 'int'})]),
 ]
 COMMANDS = [{'command': spec[0], 'tool': name, 'grant': spec[1], 'description': spec[2] + ' ' + UNKNOWN,
     'arguments': spec[3], 'groups': [], 'handler': command, 'defaults': {'body_intake_tool': name},

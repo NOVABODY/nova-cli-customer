@@ -11,12 +11,12 @@ from nova_cli_public.errors import ApiError
 
 ROLES = Literal['owners', 'dispatchers', 'owners_and_dispatchers']
 STATUS = Literal['not_requested', 'pending', 'confirmed', 'declined', 'expired']
-UNKNOWN = 'The change outcome is unknown. Read the record before trying again. / El resultado no se conoce. Consulta el registro antes de intentar de nuevo.'
+UNKNOWN = 'The change outcome is unknown. Read the record before trying again.'
 
 
 def aware_datetime(value):
     if datetime.fromisoformat(value).utcoffset() is None:
-        raise ValueError('Use a date and time with a UTC offset. / Usa una fecha y hora con desfase UTC.')
+        raise ValueError('Use a date and time with a UTC offset.')
     return value
 
 
@@ -32,7 +32,7 @@ class Update(Settings):
     @model_validator(mode='after')
     def explicit_change(self):
         if self.enabled is None and self.recipient_roles is None:
-            raise ValueError('Select a setting to change. / Selecciona un ajuste para cambiar.')
+            raise ValueError('Select a setting to change.')
         return self
 
 
@@ -94,7 +94,7 @@ def run(args):
             raise ValueError('Settings were not recorded')
     except (ValueError, TypeError):
         raise ApiError(UNKNOWN, code='outcome_unknown') if name in WRITES else ApiError(
-            'Invalid inspection confirmation. / Confirmación de inspección no válida.') from None
+            'Invalid inspection confirmation.') from None
     return value
 
 
@@ -113,10 +113,10 @@ for action, name, operation, arguments in [
     COMMANDS.append({'command': 'inspection-confirmation ' + action, 'tool': name,
         'grant': 'inspection_confirmations.' + operation + '.v1',
         'description': {
-            'settings': 'Read inspection confirmation settings. / Consulta los ajustes de confirmación de inspecciones.',
-            'set-settings': 'Change only selected inspection confirmation settings. / Cambia solo los ajustes de confirmación seleccionados.',
-            'get': 'Read an inspection confirmation. / Consulta una confirmación de inspección.',
-            'respond': 'Confirm or decline one inspection. / Confirma o rechaza una inspección.',
+            'settings': 'Read inspection confirmation settings.',
+            'set-settings': 'Change only selected inspection confirmation settings.',
+            'get': 'Read an inspection confirmation.',
+            'respond': 'Confirm or decline one inspection.',
         }[action], 'arguments': arguments, 'groups': [], 'handler': run,
         'defaults': {'confirmation_tool': name},
         **({'scope': 'nova:read nova:write', 'effect': 'remote_write'} if name in WRITES else {})})

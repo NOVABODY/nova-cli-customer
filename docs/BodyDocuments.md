@@ -24,7 +24,6 @@ as JSON text or returned through a file:// path. Local embedding has a 1 MiB
 raw byte product limit; larger documents require the CLI --out download. This
 limit is not a universal MCP host guarantee. The HTTP MCP service uses its own file limits.
 
-
 ## Invoice or receipt
 
 Request explicit browser consent for `body_repair.documents.invoice.read.v1`.

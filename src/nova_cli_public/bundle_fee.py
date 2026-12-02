@@ -8,7 +8,7 @@ from nova_cli_public.errors import ApiError
 
 READ, WRITE, REMOVE, NAME = 'get_admin_bundle', 'waive_bundle_fee', 'remove_bundle', 'set_bundle_internal_name'
 PRICING = 'set_bundle_pricing'
-UNKNOWN = 'The outcome is unknown. Read the bundle before trying again. / El resultado no se conoce. Consulta el paquete antes de intentar de nuevo.'
+UNKNOWN = 'The outcome is unknown. Read the bundle before trying again.'
 
 
 class Query(BaseModel):
@@ -46,9 +46,9 @@ class PricingOverride(Query):
         explicit = (self.first_percent, self.second_percent, self.tail_percent, self.transport_fee)
         if self.pricing_vendor_id is not None:
             if any(value is not None for value in explicit):
-                raise ValueError('Choose one pricing source. / Elige una fuente de precios.')
+                raise ValueError('Choose one pricing source.')
         elif any(value is None for value in explicit):
-            raise ValueError('Set all four prices. / Establece los cuatro precios.')
+            raise ValueError('Set all four prices.')
         return self
 
 
@@ -104,7 +104,7 @@ def execute(client, name, arguments):
             raise ValueError('Waiver not confirmed')
     except (ValueError, TypeError):
         raise ApiError(UNKNOWN, code='outcome_unknown') if name in WRITES else ApiError(
-            'Invalid bundle response. / Respuesta del paquete no válida.') from None
+            'Invalid bundle response.') from None
     return value
 
 
@@ -116,26 +116,26 @@ def command(args):
 
 COMMANDS = [
     {'command': 'bundle pricing', 'tool': PRICING, 'grant': 'capacity.pricing.update.v1',
-     'description': 'Set the three percentage bands and transport cost per van for one unsent AMR draft. Site admin only. Read the current revision first. / Establece los tres porcentajes por tramo y el costo de transporte por van de un borrador AMR sin enviar. Solo para administradores del sitio. Consulta primero la revisión actual.',
+     'description': 'Set the three percentage bands and transport cost per van for one unsent AMR draft. Site admin only. Read the current revision first.',
      'arguments': [(['ref'], {}), (['--revision'], {'required': True, 'type': 'int'}), (['--pricing-vendor-id'], {}),
                    (['--first-percent'], { 'type': 'int'}), (['--second-percent'], { 'type': 'int'}),
                    (['--tail-percent'], { 'type': 'int'}), (['--transport-fee'], { 'type': 'float'})],
      'groups': [], 'handler': command, 'defaults': {'bundle_fee_tool': PRICING},
      'scope': 'nova:read nova:write', 'effect': 'remote_write'},
     {'command': 'bundle name', 'tool': NAME, 'grant': 'capacity.internal_name.update.v1',
-     'description': 'Set or clear a private internal bundle name. Site admin only. / Asigna o borra un nombre interno privado. Solo para administradores del sitio.',
-     'arguments': [(['ref'], {}), (['internal_name'], {'help': 'Use an empty string to clear. / Usa una cadena vacía para borrar.'})],
+     'description': 'Set or clear a private internal bundle name. Site admin only.',
+     'arguments': [(['ref'], {}), (['internal_name'], {'help': 'Use an empty string to clear.'})],
      'groups': [], 'handler': command, 'defaults': {'bundle_fee_tool': NAME},
      'scope': 'nova:read nova:write', 'effect': 'remote_write'},
     {'command': 'bundle remove', 'tool': REMOVE, 'grant': 'capacity.offers.remove.v1',
-     'description': 'Remove an unaccepted bundle and revoke its links. Site admin only. Audit history remains. / Quita un paquete no aceptado y revoca sus enlaces. Solo para administradores del sitio. Se conserva el historial.',
+     'description': 'Remove an unaccepted bundle and revoke its links. Site admin only. Audit history remains.',
      'arguments': [(['ref'], {})], 'groups': [], 'handler': command, 'defaults': {'bundle_fee_tool': REMOVE},
      'scope': 'nova:read nova:write', 'effect': 'remote_write'},
     {'command': 'bundle-fee get', 'tool': READ, 'grant': 'capacity.offers.staff.get.v1',
-     'description': 'Read an admin bundle. / Consulta un paquete de administración.',
+     'description': 'Read an admin bundle.',
      'arguments': [(['ref'], {})], 'groups': [], 'handler': command, 'defaults': {'bundle_fee_tool': READ}},
     {'command': 'bundle-fee waive', 'tool': WRITE, 'grant': 'capacity.fee.waive.v1',
-     'description': 'Waive the whole PM/AMR bundle fee before or after award. Site admin only. This cannot be undone. / Exime la tarifa completa del paquete PM/AMR antes o después de adjudicarlo. Solo para administradores del sitio. No se puede deshacer.',
+     'description': 'Waive the whole PM/AMR bundle fee before or after award. Site admin only. This cannot be undone.',
      'arguments': [(['ref'], {}), (['--reason'], {'required': True}), (['--revision'], {'type': 'int'})],
      'groups': [], 'handler': command, 'defaults': {'bundle_fee_tool': WRITE},
      'scope': 'nova:read nova:write', 'effect': 'remote_write'},

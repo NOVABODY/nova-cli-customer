@@ -23,8 +23,7 @@ def profile_lock(name: str):
         lock.acquire()
     except OSError:
         raise UsageError(
-            "Cannot open the profile lock. Check access to your home cache directory. / "
-            "No se puede abrir el bloqueo del perfil. Compruebe el acceso a la caché de su carpeta personal."
+            "Cannot open the profile lock. Check access to your home cache directory."
         ) from None
     except Timeout:
         raise UsageError(

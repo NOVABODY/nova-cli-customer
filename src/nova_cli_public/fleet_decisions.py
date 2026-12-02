@@ -54,8 +54,8 @@ def run(args):
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError) as exc:
         if name == 'list_fleet_updates':
-            raise ApiError('Invalid Fleet Updates response. / Respuesta de actualizaciones de flota no válida.') from exc
-        raise ApiError('The change outcome is unknown. Check the record before trying again. / El resultado del cambio es desconocido. Revisa el registro antes de intentarlo de nuevo.', code='outcome_unknown') from exc
+            raise ApiError('Invalid Fleet Updates response.') from exc
+        raise ApiError('The change outcome is unknown. Check the record before trying again.', code='outcome_unknown') from exc
     return value
 
 

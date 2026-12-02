@@ -91,7 +91,7 @@ def test_browser_only_actions_keep_exact_api_links():
         'step': 3, 'action': 'book_pickup', 'owner': 'shop', 'group': 'action_required', 'deadline': None}}
     client = SimpleNamespace(profile=SimpleNamespace(api='https://app.example/api'), request=Mock(return_value={'vans': [van]}))
     assert execute(client, 'list_bought_bundle_vans', {'ref': 'B-1'})['vans'][0]['browser_url'] == link
-    assert 'browser_url' in steps.BROWSER and 'Abre' in steps.BROWSER
+    assert 'browser_url' in steps.BROWSER and 'Abre' not in steps.BROWSER
 
 
 def test_cli_and_local_mcp_dispatch_all_steps_and_pdf(monkeypatch, tmp_path):

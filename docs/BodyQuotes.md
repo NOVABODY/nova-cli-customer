@@ -34,11 +34,6 @@ After 409, read the current request and quotes and review changes before another
 attempt. No write is retried automatically. After an unknown outcome, read first.
 Selection, selected-quote revisions, payment and payouts remain separate actions.
 
-Muestra los cambios actuales del alcance al usuario y obtén su aprobación antes
-de confirmar la revisión. Envía la cotización en una acción separada. Usa centavos
-de USD, tarifas en centavos por hora y tiempo en horas. Consulta el estado actual
-después de un conflicto o resultado desconocido antes de otro intento. La API conserva los permisos y el alcance del taller.
-
 Commands: `nova body-repair repair-leads`, `quotes REQUEST`,
 `confirm-scope REQUEST --based-on-scope-revision N --confirm`,
 `submit-quote REQUEST --data JSON`, and `withdraw-quote REQUEST QUOTE`.

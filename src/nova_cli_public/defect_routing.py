@@ -50,24 +50,24 @@ def run(args):
     except (KeyError, ValueError, TypeError, AttributeError, RecursionError):
         valid = False
     if not valid:
-        raise ApiError('The routing outcome is unknown. Read the request before another attempt. / El resultado de la asignación es desconocido. Consulta la solicitud antes de otro intento.', code='outcome_unknown')
+        raise ApiError('The routing outcome is unknown. Read the request before another attempt.', code='outcome_unknown')
     return value
 
 
 COMMANDS = [
     {'command': 'defect-routing shops', 'tool': 'list_defect_routing_shops',
      'grant': 'vendor_workshops.list.v1', 'groups': [], 'handler': run,
-     'description': 'Read shop eligibility for this van and repair type. / Consulta los talleres elegibles para esta van y este tipo de reparación.',
+     'description': 'Read shop eligibility for this van and repair type.',
      'defaults': {'routing_tool': 'list_defect_routing_shops'},
      'arguments': [(['--vehicle-id'], {'required': True}), (['--repair-type'], {'required': True}),
                    (['--repair-group'], {'choices': ['AMR', 'PM'],
-                    'help': 'Catalog group for a new defect. / Grupo del catálogo para un defecto nuevo.'}),
+                    'help': 'Catalog group for a new defect.'}),
                    (['--service-station-code'], {'default': None}),
                    (['--defect-id'], {'default': None}), (['--include-out-of-scope'], {'action': 'BooleanOptionalAction', 'default': None})]},
     {'command': 'defect-routing resume', 'tool': 'route_repair_request',
      'grant': 'repair_requests.route.v1', 'scope': 'nova:read nova:write', 'effect': 'remote_write',
      'groups': [], 'handler': run, 'defaults': {'routing_tool': 'route_repair_request'},
-     'description': 'Route an open repair request to the selected eligible shop. / Asigna una solicitud de reparación abierta al taller elegible seleccionado.',
+     'description': 'Route an open repair request to the selected eligible shop.',
      'arguments': [(['rr_id'], {}), (['--vendor-workshop-id'], {'required': True, 'type': 'int'}),
                    (['--mode'], {'default': 'resume'})]},
 ]

@@ -7,7 +7,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from nova_cli_public.defect_reviews import positive_reference
 from nova_cli_public.errors import ApiError
 
-UNKNOWN = 'The change outcome is unknown. Read the setting before trying again. / El resultado no se conoce. Consulta el ajuste antes de intentar de nuevo.'
+UNKNOWN = 'The change outcome is unknown. Read the setting before trying again.'
 READ = 'get_bundle_sharing'
 WRITE = 'set_bundle_sharing'
 
@@ -48,7 +48,7 @@ def execute(client, name, arguments):
             raise ValueError('Setting was not recorded')
     except (ValueError, TypeError):
         raise ApiError(UNKNOWN, code='outcome_unknown') if name == WRITE else ApiError(
-            'Invalid bundle setting. / Ajuste de paquetes no válido.') from None
+            'Invalid bundle setting.') from None
     return value
 
 
@@ -69,7 +69,7 @@ COMMANDS = [
      'groups': [], 'handler': run, 'defaults': {'bundle_sharing_tool': name},
      **({'scope': 'nova:read nova:write', 'effect': 'remote_write'} if name == WRITE else {})}
     for action, name, operation, description in [
-        ('get', READ, 'get', 'Read bundle sharing. / Consulta el ajuste de paquetes.'),
-        ('set', WRITE, 'update', 'Set bundle sharing. Turning it off withdraws open offers. / Cambia el ajuste de paquetes. Si lo desactivas, se retiran las ofertas abiertas.'),
+        ('get', READ, 'get', 'Read bundle sharing.'),
+        ('set', WRITE, 'update', 'Set bundle sharing. Turning it off withdraws open offers.'),
     ]
 ]

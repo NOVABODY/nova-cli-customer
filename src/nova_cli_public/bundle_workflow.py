@@ -94,7 +94,7 @@ class Vans(Record):
 MODELS = {'list_bundle_offers': Query, 'get_bundle_offer_report': Reference, 'list_bought_bundle_vans': Reference}
 OUTPUTS = {'list_bundle_offers': Listing, 'get_bundle_offer_report': Report, 'list_bought_bundle_vans': Vans}
 PATHS = {'list_bundle_offers': '', 'get_bundle_offer_report': '/{ref}/report', 'list_bought_bundle_vans': '/{ref}/vans'}
-DESCRIPTIONS = {'list_bundle_offers': 'Read bundle offers, responsibility counts and deadlines. Open browser_url to buy in the browser. / Consulta ofertas de paquetes, responsables y plazos. Abre browser_url para comprar en el navegador.', 'get_bundle_offer_report': 'Read a masked report and frozen pricing terms. / Consulta un informe sin datos privados y los precios fijados.', 'list_bought_bundle_vans': 'Read bought van steps, prices and permitted details. Open browser_url for initial pickup or payment changes. / Consulta pasos, precios y datos permitidos de las vans compradas. Abre browser_url para la recogida inicial o cambios de pago.'}
+DESCRIPTIONS = {'list_bundle_offers': 'Read bundle offers, responsibility counts and deadlines. Open browser_url to buy in the browser.', 'get_bundle_offer_report': 'Read a masked report and frozen pricing terms.', 'list_bought_bundle_vans': 'Read bought van steps, prices and permitted details. Open browser_url for initial pickup or payment changes.'}
 
 def web_origin(client):
     return urlsplit(getattr(getattr(client, 'profile', None), 'api', ''))._replace(path='', query='', fragment='').geturl()
@@ -125,7 +125,7 @@ def safe_browser_urls(value, origin, ref=None):
         allowed = False
     if not allowed:
         result.pop('browser_url')
-        result['browser_url_note'] = 'Browser link removed. Read the vans. / Se quitó el enlace del navegador. Consulta las vans.'
+        result['browser_url_note'] = 'Browser link removed. Read the vans.'
     return result
 
 
@@ -138,7 +138,7 @@ def execute(client, name, arguments):
             raise ValueError('Missing bought summary')
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError):
-        raise ApiError('Unsupported bundle response. / Respuesta de paquete no compatible.') from None
+        raise ApiError('Unsupported bundle response.') from None
     return safe_browser_urls(value, web_origin(client), getattr(query, 'ref', None))
 
 def command(args):

@@ -47,19 +47,19 @@ def run(args):
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError) as exc:
         if writing:
-            raise ApiError('The company assignment outcome is unknown. Read the van before another attempt. / El resultado de la asignación de empresa es desconocido. Consulta el van antes de otro intento.', code='outcome_unknown') from exc
-        raise ApiError('Invalid fleet company response. / Respuesta de empresas de flotas no válida.') from exc
+            raise ApiError('The company assignment outcome is unknown. Read the van before another attempt.', code='outcome_unknown') from exc
+        raise ApiError('Invalid fleet company response.') from exc
     return value
 
 
 COMMANDS = [
     {'command': 'fmc-company list', 'tool': 'list_fmc_companies', 'grant': 'fmc_companies.list.v1',
-     'description': 'Read fleet and rental companies. / Consulta empresas de flotas y alquiler.',
+     'description': 'Read fleet and rental companies.',
      'arguments': [(['--include-inactive'], {'action': 'store_false', 'dest': 'active_only', 'default': True})],
      'groups': [], 'handler': run, 'defaults': {'fmc_tool': 'list_fmc_companies'}},
     {'command': 'vehicle set-fmc-company', 'tool': 'set_vehicle_fmc_company', 'grant': 'vehicles.fmc_company.update.v1',
      'scope': 'nova:read nova:write', 'effect': 'remote_write',
-     'description': 'Set the fleet or rental company for a van. / Configura la empresa de flota o alquiler para un van.',
+     'description': 'Set the fleet or rental company for a van.',
      'arguments': [(['vehicle_id'], {}), (['--company-id'], {'required': True})],
      'groups': [], 'handler': run, 'defaults': {'fmc_tool': 'set_vehicle_fmc_company'}},
 ]

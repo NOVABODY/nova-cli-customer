@@ -61,7 +61,7 @@ class Answer(Closed):
             and self.line_position is None
         ):
             raise ValueError(
-                "Supply a decline reason or line position. / Indica un motivo de rechazo o la posición de línea."
+                "Supply a decline reason or line position."
             )
         return self
 
@@ -102,7 +102,7 @@ class Confirm(Reference):
     def explicit_true(cls, value):
         if isinstance(value, dict) and value.get("confirm") is not True:
             raise ValueError(
-                "Use confirm:true after user approval. / Usa confirm:true después de la aprobación del usuario."
+                "Use confirm:true after user approval."
             )
         return value
 
@@ -137,28 +137,28 @@ DESCRIPTIONS = dict(
     zip(
         NAMES,
         (
-            "List eligible Body repair leads. / Consulta oportunidades de reparación de carrocería.",
-            "Read your shop quotes. / Consulta las cotizaciones de tu taller.",
-            "Show the user the current scope changes and get their go-ahead before confirming review. Confirmation records agent provenance. / Muestra al usuario los cambios actuales del alcance y obtén su aprobación antes de confirmar la revisión. La confirmación registra el uso del asistente.",
-            "Submit a shop quote. Read current scope first. USD cents, rates in cents/hour, time in hours. Never confirms scope. Leads omit duration, dates, pickup window; fleet-picks leads require guided scope. Use returned totals. / Envía una cotización del taller. Consulta primero el alcance actual. Usa centavos de USD, tarifas en centavos/hora y tiempo en horas. No confirma el alcance. Omite duración, fechas, ventana de recogida en oportunidades. Usa el alcance guided para selecciones de flota y los totales devueltos.",
-            "Withdraw your active quote before selection. / Retira tu cotización activa antes de la selección.",
+            "List eligible Body repair leads.",
+            "Read your shop quotes.",
+            "Show the user the current scope changes and get their go-ahead before confirming review. Confirmation records agent provenance.",
+            "Submit a shop quote. Read current scope first. USD cents, rates in cents/hour, time in hours. Never confirms scope. Leads omit duration, dates, pickup window; fleet-picks leads require guided scope. Use returned totals.",
+            "Withdraw your active quote before selection.",
         ),
         strict=True,
     )
 )
-UNKNOWN = "The outcome is unknown. Read the request and quotes before trying again. / El resultado no se conoce. Consulta la solicitud y las cotizaciones antes de intentar de nuevo."
+UNKNOWN = "The outcome is unknown. Read the request and quotes before trying again."
 GUIDANCE = {
-    400: "Invalid business input. / Datos de negocio no válidos.",
-    401: "Identity expired, revoked or invalid. / Identidad vencida, revocada o no válida.",
-    403: "Check consent, write scope, shop authority and bound acting user for machine writes. / Comprueba consentimiento, permiso de escritura, autoridad del taller y usuario vinculado para escrituras de máquina.",
-    404: "Request or quote missing or outside your scope. / Solicitud o cotización ausente o fuera de tu alcance.",
-    409: "Read current request scope and quotes. Review changes with the user before another attempt. / Consulta el alcance actual y las cotizaciones. Revisa los cambios con el usuario antes de otro intento.",
-    422: "Check schema and scope coverage. / Comprueba el esquema y la cobertura del alcance.",
-    429: "Rate limit reached. Do not retry a write automatically. / Límite de solicitudes alcanzado. No repitas una escritura automáticamente.",
+    400: "Invalid business input.",
+    401: "Identity expired, revoked or invalid.",
+    403: "Check consent, write scope, shop authority and bound acting user for machine writes.",
+    404: "Request or quote missing or outside your scope.",
+    409: "Read current request scope and quotes. Review changes with the user before another attempt.",
+    422: "Check schema and scope coverage.",
+    429: "Rate limit reached. Do not retry a write automatically.",
 }
 
 
-FAILURE = "The request failed. / La solicitud falló."
+FAILURE = "The request failed."
 
 
 def error_info(name, exc):
@@ -246,7 +246,7 @@ def execute(client, name, arguments):
         raise ApiError(
             UNKNOWN
             if name in WRITES
-            else "Invalid quote response. / Respuesta de cotización no válida.",
+            else "Invalid quote response.",
             code="outcome_unknown" if name in WRITES else "invalid_response",
         ) from None
     return result
@@ -269,7 +269,7 @@ def command(args):
             values["data"] = json.loads(values["data"])
         except (ValueError, TypeError):
             raise UsageError(
-                "Use JSON of at most 1 MiB. / Usa JSON de 1 MiB como máximo."
+                "Use JSON of at most 1 MiB."
             ) from None
     return execute(client_from_args(args), name, values)
 

@@ -38,13 +38,13 @@ def run(args):
                 raise ValueError()
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError):
-        raise ApiError('Invalid report response. / Respuesta de informe no válida.') from None
+        raise ApiError('Invalid report response.') from None
     return value
 
 
 COMMANDS = []
-for name, description in [('list_inspector_performance', 'Read inspector report quality. / Consulta la calidad de los informes del inspector.'),
-    ('list_driver_da_quality', 'Read driver report quality. / Consulta la calidad de los informes del conductor.')]:
+for name, description in [('list_inspector_performance', 'Read inspector report quality.'),
+    ('list_driver_da_quality', 'Read driver report quality.')]:
     COMMANDS.append({'command': 'report ' + PATHS[name], 'tool': name,
         'grant': 'reports.' + name[5:] + '.list.v1', 'description': description,
         'groups': [], 'handler': run, 'defaults': {'quality_tool': name},

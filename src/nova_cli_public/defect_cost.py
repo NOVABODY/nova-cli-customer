@@ -23,7 +23,7 @@ class Cost(BaseModel):
             if not amount.is_finite() or not 0 < amount <= Decimal('999999.99'):
                 raise ValueError()
         except (InvalidOperation, ValueError) as exc:
-            raise ValueError('Enter a cost greater than zero and at most 999999.99. / Introduce un costo mayor que cero y de 999999.99 como máximo.') from exc
+            raise ValueError('Enter a cost greater than zero and at most 999999.99.') from exc
         return value
 
 
@@ -45,7 +45,7 @@ def run(args):
             raise ValueError()
         json.dumps(value, allow_nan=False)
     except (InvalidOperation, TypeError, ValueError) as exc:
-        raise ApiError('The change outcome is unknown. Check the record before trying again. / El resultado del cambio es desconocido. Revisa el registro antes de intentarlo de nuevo.', code='outcome_unknown') from exc
+        raise ApiError('The change outcome is unknown. Check the record before trying again.', code='outcome_unknown') from exc
     return value
 
 

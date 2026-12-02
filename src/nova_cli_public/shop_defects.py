@@ -28,17 +28,17 @@ class Reject(BaseModel):
 
 MODELS = {'accept_defect': Accept, 'reject_defect': Reject}
 DESCRIPTIONS = {
-    'accept_defect': 'Accept one defect sent to your shop. Return its work order. / Acepta un defecto enviado a tu taller. Devuelve su orden de trabajo.',
-    'reject_defect': 'Reject one defect sent to your shop. Keep other defects unchanged. / Rechaza un defecto enviado a tu taller. Conserva los otros defectos sin cambios.',
+    'accept_defect': 'Accept one defect sent to your shop. Return its work order.',
+    'reject_defect': 'Reject one defect sent to your shop. Keep other defects unchanged.',
 }
-UNKNOWN = 'Read the defect before another attempt. / Consulta el defecto antes de otro intento.'
+UNKNOWN = 'Read the defect before another attempt.'
 
 
 def execute(client, name, arguments):
     values = MODELS[name].model_validate(arguments).model_dump(exclude_none=True)
     reference = values.pop('defect_id')
     if int(reference.split('-')[-1]) < 1:
-        raise UsageError('Use a positive defect reference. / Usa una referencia de defecto positiva.')
+        raise UsageError('Use a positive defect reference.')
     action = 'accept' if name == 'accept_defect' else 'reject'
     try:
         result = client.request('POST', '/defects/' + reference + '/' + action,
@@ -69,4 +69,4 @@ def command(args):
         return execute(args._client if hasattr(args, '_client') else client_from_args(args), name,
             {key: getattr(args, key) for key in MODELS[name].model_fields if hasattr(args, key)})
     except ValidationError as exc:
-        raise UsageError('Check the defect and reason. / Comprueba el defecto y el motivo.') from exc
+        raise UsageError('Check the defect and reason.') from exc

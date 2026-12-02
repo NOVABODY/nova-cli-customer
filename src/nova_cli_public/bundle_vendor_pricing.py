@@ -21,7 +21,7 @@ class Defaults(Empty):
 
 
 class Draft(Empty):
-    requested_vendor_id: int | None = Field(default=None, ge=1, le=2147483647, description="Bundle destination, separate from pricing. / Destino del paquete, independiente de los precios.")
+    requested_vendor_id: int | None = Field(default=None, ge=1, le=2147483647, description="Bundle destination, separate from pricing.")
     station_code: str = Field(min_length=1, max_length=30)
     vehicle_ids: list[str] = Field(min_length=1)
     include_dcd: bool = True
@@ -40,7 +40,7 @@ class Generator(Empty):
     @model_validator(mode='after')
     def separate_cmr(self):
         if 'CMR' in self.repair_groups and (set(self.repair_groups) != {'CMR'} or self.pricing_vendor_id is not None):
-            raise ValueError('CMR requires a separate offer without AMR prices. / CMR requiere una oferta separada sin precios AMR.')
+            raise ValueError('CMR requires a separate offer without AMR prices.')
         return self
 
 
@@ -121,10 +121,10 @@ def execute(client, name, arguments):
         return confirmed(name, request, value)
     except ApiError as exc:
         if name in WRITES and (exc.status is None or exc.status >= 500 or 300 <= exc.status < 400):
-            raise ApiError('The outcome is unknown. Read the bundle or defaults before another attempt. / El resultado no se conoce. Consulta el paquete o los valores antes de intentar de nuevo.', code='outcome_unknown') from exc
+            raise ApiError('The outcome is unknown. Read the bundle or defaults before another attempt.', code='outcome_unknown') from exc
         raise
     except (ValueError, TypeError):
-        raise ApiError('Invalid response. Read the bundle or defaults before another attempt. / Respuesta no válida. Consulta el paquete o los valores antes de intentar de nuevo.', code='outcome_unknown' if name in WRITES else 'invalid_response') from None
+        raise ApiError('Invalid response. Read the bundle or defaults before another attempt.', code='outcome_unknown' if name in WRITES else 'invalid_response') from None
 
 
 def command(args):
@@ -135,11 +135,11 @@ def command(args):
 
 
 COMMANDS = [
-    {'command': 'bundle pricing-vendors', 'tool': 'list_bundle_pricing_vendors', 'grant': 'capacity.vendor_pricing.list.v1', 'description': 'Read bundle vendor defaults. / Consulta los valores de paquetes de talleres.', 'arguments': [], 'groups': [], 'defaults': {'vendor_pricing_tool': 'list_bundle_pricing_vendors', 'request': None}, 'scope': 'nova:read', 'handler': command, 'effect': 'remote_read'},
-    {'command': 'bundle vendor-pricing', 'tool': 'set_vendor_bundle_pricing', 'grant': 'capacity.vendor_pricing.update.v1', 'description': 'Set or clear vendor defaults for future AMR bundles. Site admin only. / Establece o borra los valores del taller para paquetes AMR futuros. Solo para administradores del sitio.', 'arguments': [(['--request'], {'required': True, 'help': 'JSON request. / Solicitud JSON.'})], 'groups': [], 'defaults': {'vendor_pricing_tool': 'set_vendor_bundle_pricing'}, 'scope': 'nova:read nova:write', 'handler': command, 'effect': 'remote_write'},
-    {'command': 'bundle create', 'tool': 'create_admin_bundle', 'grant': 'capacity.offers.create.v1', 'description': 'Create a bundle draft with one pricing vendor for all recipients. / Crea un borrador de paquete con un taller de referencia de precios para todos los destinatarios.', 'arguments': [(['--request'], {'required': True, 'help': 'JSON request. / Solicitud JSON.'})], 'groups': [], 'defaults': {'vendor_pricing_tool': 'create_admin_bundle'}, 'scope': 'nova:read nova:write', 'handler': command, 'effect': 'remote_write'},
-    {'command': 'bundle profiles', 'tool': 'list_bundle_profiles', 'grant': 'capacity.profiles.list.v1', 'description': 'Read saved bundle generator profiles. / Consulta los perfiles guardados del generador de paquetes.', 'arguments': [], 'groups': [], 'defaults': {'vendor_pricing_tool': 'list_bundle_profiles', 'request': None}, 'scope': 'nova:read', 'handler': command, 'effect': 'remote_read'},
-    {'command': 'bundle profile-save', 'tool': 'save_bundle_profile', 'grant': 'capacity.profiles.create.v1', 'description': 'Save bundle generator choices and a pricing vendor. / Guarda las opciones del generador de paquetes y un taller de referencia para precios.', 'arguments': [(['--request'], {'required': True, 'help': 'JSON request. / Solicitud JSON.'})], 'groups': [], 'defaults': {'vendor_pricing_tool': 'save_bundle_profile'}, 'scope': 'nova:read nova:write', 'handler': command, 'effect': 'remote_write'},
-    {'command': 'bundle propose', 'tool': 'propose_bundle_offers', 'grant': 'capacity.offers.propose.v1', 'description': 'Propose bundles with a pricing vendor. / Propón paquetes con un taller de referencia para precios.', 'arguments': [(['--request'], {'required': True, 'help': 'JSON request. / Solicitud JSON.'})], 'groups': [], 'defaults': {'vendor_pricing_tool': 'propose_bundle_offers'}, 'scope': 'nova:read nova:write', 'handler': command, 'effect': 'remote_write'},
-    {'command': 'bundle profile-run', 'tool': 'run_bundle_profile', 'grant': 'capacity.profiles.run.v1', 'description': 'Generate bundles from a saved profile and current vendor defaults. / Genera paquetes a partir de un perfil guardado y los valores actuales del taller.', 'arguments': [(['--request'], {'required': True, 'help': 'JSON request. / Solicitud JSON.'})], 'groups': [], 'defaults': {'vendor_pricing_tool': 'run_bundle_profile'}, 'scope': 'nova:read nova:write', 'handler': command, 'effect': 'remote_write'},
+    {'command': 'bundle pricing-vendors', 'tool': 'list_bundle_pricing_vendors', 'grant': 'capacity.vendor_pricing.list.v1', 'description': 'Read bundle vendor defaults.', 'arguments': [], 'groups': [], 'defaults': {'vendor_pricing_tool': 'list_bundle_pricing_vendors', 'request': None}, 'scope': 'nova:read', 'handler': command, 'effect': 'remote_read'},
+    {'command': 'bundle vendor-pricing', 'tool': 'set_vendor_bundle_pricing', 'grant': 'capacity.vendor_pricing.update.v1', 'description': 'Set or clear vendor defaults for future AMR bundles. Site admin only.', 'arguments': [(['--request'], {'required': True, 'help': 'JSON request.'})], 'groups': [], 'defaults': {'vendor_pricing_tool': 'set_vendor_bundle_pricing'}, 'scope': 'nova:read nova:write', 'handler': command, 'effect': 'remote_write'},
+    {'command': 'bundle create', 'tool': 'create_admin_bundle', 'grant': 'capacity.offers.create.v1', 'description': 'Create a bundle draft with one pricing vendor for all recipients.', 'arguments': [(['--request'], {'required': True, 'help': 'JSON request.'})], 'groups': [], 'defaults': {'vendor_pricing_tool': 'create_admin_bundle'}, 'scope': 'nova:read nova:write', 'handler': command, 'effect': 'remote_write'},
+    {'command': 'bundle profiles', 'tool': 'list_bundle_profiles', 'grant': 'capacity.profiles.list.v1', 'description': 'Read saved bundle generator profiles.', 'arguments': [], 'groups': [], 'defaults': {'vendor_pricing_tool': 'list_bundle_profiles', 'request': None}, 'scope': 'nova:read', 'handler': command, 'effect': 'remote_read'},
+    {'command': 'bundle profile-save', 'tool': 'save_bundle_profile', 'grant': 'capacity.profiles.create.v1', 'description': 'Save bundle generator choices and a pricing vendor.', 'arguments': [(['--request'], {'required': True, 'help': 'JSON request.'})], 'groups': [], 'defaults': {'vendor_pricing_tool': 'save_bundle_profile'}, 'scope': 'nova:read nova:write', 'handler': command, 'effect': 'remote_write'},
+    {'command': 'bundle propose', 'tool': 'propose_bundle_offers', 'grant': 'capacity.offers.propose.v1', 'description': 'Propose bundles with a pricing vendor.', 'arguments': [(['--request'], {'required': True, 'help': 'JSON request.'})], 'groups': [], 'defaults': {'vendor_pricing_tool': 'propose_bundle_offers'}, 'scope': 'nova:read nova:write', 'handler': command, 'effect': 'remote_write'},
+    {'command': 'bundle profile-run', 'tool': 'run_bundle_profile', 'grant': 'capacity.profiles.run.v1', 'description': 'Generate bundles from a saved profile and current vendor defaults.', 'arguments': [(['--request'], {'required': True, 'help': 'JSON request.'})], 'groups': [], 'defaults': {'vendor_pricing_tool': 'run_bundle_profile'}, 'scope': 'nova:read nova:write', 'handler': command, 'effect': 'remote_write'},
 ]

@@ -30,7 +30,7 @@ def run(args):
             raise ValueError()
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError) as exc:
-        raise ApiError('The cancellation outcome is unknown. Read the repair request before another attempt. / El resultado de la cancelación es desconocido. Consulta la solicitud antes de otro intento.', code='outcome_unknown') from exc
+        raise ApiError('The cancellation outcome is unknown. Read the repair request before another attempt.', code='outcome_unknown') from exc
     return value
 
 COMMANDS = [{

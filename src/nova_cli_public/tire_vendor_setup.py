@@ -28,7 +28,7 @@ class Share(Scope):
     @model_validator(mode='after')
     def require_contact(self):
         if not (self.contact_email or self.contact_phone):
-            raise ValueError('Enter an email or phone. / Introduce un correo o teléfono.')
+            raise ValueError('Enter an email or phone.')
         return self
 
 
@@ -92,7 +92,7 @@ MODELS = {'list_station_tire_vendors': Scope, 'add_station_tire_vendor': Add,
           'handle_vendor_setup_request': Handle}
 OUTPUTS = dict(zip(MODELS, [Choices, Added, Saved, Requests, Saved]))
 WRITES = {'add_station_tire_vendor', 'share_tire_vendor_contact', 'handle_vendor_setup_request'}
-UNKNOWN = 'outcome_unknown: Read the saved request or vendor choices before retrying. / Consulta la solicitud o los proveedores antes de reintentar.'
+UNKNOWN = 'outcome_unknown: Read the saved request or vendor choices before retrying.'
 
 
 def execute(client, name, arguments):
@@ -138,18 +138,18 @@ def run(args):
 COMMANDS = []
 for action, name, grant, description, arguments in [
     ('list', 'list_station_tire_vendors', 'onboarding.tire_vendors.list.v1',
-     'Read tire vendors for each Station. / Consulta proveedores de neumáticos por estación.', [(['--dsp-id'], {})]),
+     'Read tire vendors for each Station.', [(['--dsp-id'], {})]),
     ('add', 'add_station_tire_vendor', 'onboarding.tire_vendors.add.v1',
-     'Add an eligible tire vendor. / Añade un proveedor de neumáticos disponible.',
+     'Add an eligible tire vendor.',
      [(['station_code'], {}), (['vendor_workshop_id'], {'type': 'int'}), (['--dsp-id'], {})]),
     ('share-contact', 'share_tire_vendor_contact', 'vendor_setup_requests.create.v1',
-     'Submit a vendor contact for admin setup. This does not add a vendor. / Envía un contacto para su alta por administradores. No añade un proveedor.',
+     'Submit a vendor contact for admin setup. This does not add a vendor.',
      [(['station_code'], {}), (['--vendor-name'], {'required': True}), (['--contact-name'], {'required': True}),
       (['--contact-email'], {}), (['--contact-phone'], {}), (['--dsp-id'], {})]),
     ('requests', 'list_vendor_setup_requests', 'vendor_setup_requests.list.v1',
-     'Read vendor setup requests as site admin. / Consulta solicitudes de alta como administrador del sitio.', [(['--request-id'], {'type': 'int'})]),
+     'Read vendor setup requests as site admin.', [(['--request-id'], {'type': 'int'})]),
     ('handle', 'handle_vendor_setup_request', 'vendor_setup_requests.handle.v1',
-     'Mark a request handled after vendor administration. / Marca una solicitud atendida después del alta del proveedor.', [(['request_id'], {'type': 'int'})]),
+     'Mark a request handled after vendor administration.', [(['request_id'], {'type': 'int'})]),
 ]:
     COMMANDS.append({'command': 'tire-vendor ' + action, 'tool': name, 'grant': grant,
         'description': description, 'arguments': arguments, 'groups': [], 'handler': run, 'defaults': {'tire_tool': name},

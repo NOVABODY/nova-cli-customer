@@ -32,15 +32,15 @@ class Closed(BaseModel):
 def _id(prefix):
     def parse(value):
         if type(value) is bool:
-            raise ValueError('Use a record ID. / Usa un ID de registro.')
+            raise ValueError('Use a record ID.')
         if type(value) is int:
             number = value
         elif isinstance(value, str) and re.fullmatch(rf'(?:{prefix}-)?[0-9]{{1,14}}', value):
             number = int(value.split('-')[-1])
         else:
-            raise ValueError('Use a record ID. / Usa un ID de registro.')
+            raise ValueError('Use a record ID.')
         if not 1 <= number <= 2147483647:
-            raise ValueError('Use a record ID. / Usa un ID de registro.')
+            raise ValueError('Use a record ID.')
         return number
     return parse
 
@@ -56,9 +56,9 @@ class Line(Closed):
     def derive_amount(self):
         total = self.parts_cents + self.labor_cents
         if total > 99999999:
-            raise ValueError('The price is too high. / El precio es demasiado alto.')
+            raise ValueError('The price is too high.')
         if 'amount_cents' in self.model_fields_set and self.amount_cents != total:
-            raise ValueError('The price must equal parts plus labor. / El precio debe ser igual a piezas más mano de obra.')
+            raise ValueError('The price must equal parts plus labor.')
         self.amount_cents = total
         return self
 
@@ -69,7 +69,7 @@ class Line(Closed):
 
 
 class Submit(Closed):
-    no_charge_confirmed: bool = Field(default=False, description='Confirm that the customer will not be charged. Set true only after explicit confirmation. A $0 quote is then approved without DSP approval. / Confirma que no se cobrará al cliente. Usa true solo después de la confirmación explícita. Una cotización de $0 se aprueba sin la aprobación del DSP.')
+    no_charge_confirmed: bool = Field(default=False, description='Confirm that the customer will not be charged. Set true only after explicit confirmation. A $0 quote is then approved without DSP approval.')
     source: Literal['capacity', 'service_writer'] = 'service_writer'
     vehicle_id: Record
     capacity_award_van_id: Record | None = None
@@ -164,7 +164,7 @@ def page_ok(value, limit) -> bool:
 MODELS = {'list_cmr_quotes': QuoteList, 'get_cmr_quote': QuoteQuery, 'submit_cmr_quote': Submit,
     'withdraw_cmr_quote': Withdraw, 'dismiss_cmr_quote_line': Dismiss, 'decide_cmr_quote_line': Decision}
 WRITES = {'submit_cmr_quote', 'withdraw_cmr_quote', 'dismiss_cmr_quote_line', 'decide_cmr_quote_line'}
-UNKNOWN = 'The outcome is unknown. Read the quote before another attempt. / El resultado no se conoce. Consulta la cotización antes de intentar de nuevo.'
+UNKNOWN = 'The outcome is unknown. Read the quote before another attempt.'
 
 
 def execute(client, name, arguments):
@@ -194,9 +194,9 @@ def execute(client, name, arguments):
         if write and (exc.status is None or exc.status >= 500 or 300 <= exc.status < 400 or exc.code == 'outcome_unknown'):
             raise ApiError(UNKNOWN + ' idempotency_key=' + key, code='outcome_unknown') from None
         code = exc.code if isinstance(exc.code, str) and CODE.fullmatch(exc.code) else 'quote_rejected'
-        message = 'Check the quote and account permissions. / Comprueba la cotización y los permisos de la cuenta.'
+        message = 'Check the quote and account permissions.'
         if code in ('payout_account_required', 'payment_method_required'):
-            message = 'Finish payment setup in Nova. / Termina la configuración del pago en Nova.'
+            message = 'Finish payment setup in Nova.'
         raise ApiError(message, status=exc.status, code=code) from None
     try:
         json.dumps(value, allow_nan=False)
@@ -215,7 +215,7 @@ def execute(client, name, arguments):
             raise ValueError()
     except (ValueError, TypeError, RecursionError):
         raise ApiError(UNKNOWN + ' idempotency_key=' + key, code='outcome_unknown') if write else ApiError(
-            'Invalid quote response. / Respuesta de cotización no válida.', code='invalid_response') from None
+            'Invalid quote response.', code='invalid_response') from None
     return value
 
 
@@ -234,7 +234,7 @@ def command(args):
             values = {key: getattr(args, key) for key in MODELS[args.quote_tool].model_fields if hasattr(args, key)}
         return execute(client_from_args(args), args.quote_tool, values)
     except (ValueError, TypeError, RecursionError):
-        raise UsageError('Check the quote data. / Comprueba los datos de la cotización.') from None
+        raise UsageError('Check the quote data.') from None
 
 
 SPECS = [
@@ -247,9 +247,9 @@ SPECS = [
     ('decide', 'decide_cmr_quote_line', 'decide', [(['quote_id'], {'type': 'int'}), (['--defect-id'], {'required': True}),
         (['--decision'], {'required': True, 'choices': ['approved', 'rejected']}), (['--expected-amount-cents'], {'type': 'int', 'required': True})]),
 ]
-DESCRIPTIONS = {name: 'Read or change a CMR/CNMR quote. Submit integer parts_cents and labor_cents. Read rush quotes with status all. Payment setup stays in Nova. After an unknown outcome, read the quote; reuse the same idempotency key for the same request. / Consulta o cambia una cotización CMR/CNMR. Envía parts_cents y labor_cents enteros. Consulta cotizaciones urgentes con status all. El pago se configura en Nova. Tras un resultado desconocido, consulta la cotización; reutiliza la misma clave de idempotencia para la misma solicitud.' for name in MODELS}
+DESCRIPTIONS = {name: 'Read or change a CMR/CNMR quote. Submit integer parts_cents and labor_cents. Read rush quotes with status all. Payment setup stays in Nova. After an unknown outcome, read the quote; reuse the same idempotency key for the same request.' for name in MODELS}
 
-DESCRIPTIONS['submit_cmr_quote'] += ' '+'Confirm that the customer will not be charged. Set true only after explicit confirmation. A $0 quote is then approved without DSP approval. / Confirma que no se cobrará al cliente. Usa true solo después de la confirmación explícita. Una cotización de $0 se aprueba sin la aprobación del DSP.'
+DESCRIPTIONS['submit_cmr_quote'] += ' '+'Confirm that the customer will not be charged. Set true only after explicit confirmation. A $0 quote is then approved without DSP approval.'
 
 COMMANDS = [
     {'command': 'cmr-quote ' + action, 'tool': name, 'grant': 'cmr_quotes.' + grant + '.v1',

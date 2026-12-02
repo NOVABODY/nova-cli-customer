@@ -251,7 +251,7 @@ def download_defect_photos(
             folder.mkdir(parents=True, exist_ok=True)
             path = folder / f"{photo_id}{ext}"
             if not path.resolve().is_relative_to(out.resolve()) or path.is_symlink():
-                raise UsageError("Use a photo folder without links. / Use una carpeta de fotos sin enlaces.")
+                raise UsageError("Use a photo folder without links.")
             data = fetch(resolve_photo_url(str(item.get("url") or ""), client))
             descriptor, temporary = tempfile.mkstemp(prefix='.nova-photo-', dir=folder)
             try:

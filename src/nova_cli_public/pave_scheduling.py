@@ -10,7 +10,7 @@ from nova_cli_public.errors import ApiError
 
 def positive_reference(value):
     if not 1 <= int(value.rsplit('-', 1)[-1]) <= 2147483647:
-        raise ValueError('Use a positive record ID. / Usa un ID de registro positivo.')
+        raise ValueError('Use a positive record ID.')
     return value
 
 
@@ -19,7 +19,7 @@ Workshop = Annotated[str, Field(pattern=r'^(?:VW-)?[0-9]{1,14}$'), AfterValidato
 Dsp = Annotated[str, Field(pattern=r'^(?:DSP-)?[0-9]{1,14}$'), AfterValidator(positive_reference)]
 Positive = Annotated[int, Field(ge=1, le=2147483647)]
 Inspection = Literal['fleet_improvement_fund', 'redeployment_retirement', 'rental_baseline', 'rental_return']
-UNKNOWN = 'The outcome is unknown. Read the scan schedule before trying again. / El resultado no se conoce. Consulta el programa de escaneos antes de intentar de nuevo.'
+UNKNOWN = 'The outcome is unknown. Read the scan schedule before trying again.'
 
 
 class Closed(BaseModel):
@@ -55,7 +55,7 @@ class Calendar(Closed):
     @model_validator(mode='after')
     def ordered(self):
         if self.start and self.end and self.end < self.start:
-            raise ValueError('Use an end date after the start. / Usa una fecha final posterior a la inicial.')
+            raise ValueError('Use an end date after the start.')
         return self
 
 
@@ -150,7 +150,7 @@ def execute(client, name, arguments):
             raise ValueError()
         return validate_result(name, value, {**arguments, **fields})
     except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
-        raise ApiError(UNKNOWN, code='outcome_unknown') if name in WRITES else ApiError('Invalid scan schedule. / Programa de escaneos no válido.') from None
+        raise ApiError(UNKNOWN, code='outcome_unknown') if name in WRITES else ApiError('Invalid scan schedule.') from None
 
 
 def command(args):
@@ -172,7 +172,7 @@ for action, tool, grant, model, method, _path in SPECS:
             options['required'] = True
         arguments.append((flags, options))
     COMMANDS.append({'command': 'pave-scan ' + action, 'tool': tool, 'grant': grant,
-        'description': 'Read or change the PAVE scan schedule within your role. A request has no date until staff or the shop schedules it. / Consulta o cambia el programa de escaneos PAVE dentro de tu rol. Una solicitud no tiene fecha hasta que el personal o el taller la programe. ' + UNKNOWN,
+        'description': 'Read or change the PAVE scan schedule within your role. A request has no date until staff or the shop schedules it. ' + UNKNOWN,
         'arguments': arguments, 'groups': [], 'handler': command, 'defaults': {'pave_schedule_tool': tool},
         'scope': 'nova:read nova:write' if tool in WRITES else 'nova:read',
         'effect': 'remote_write' if tool in WRITES else 'remote_read'})

@@ -62,9 +62,6 @@ request; a new key can create another quote. Complete payment setup in Nova.
 Listing a command or tool does not grant permission.
 
 Cotizaciones CMR y CNMR: usa importes en centavos enteros. La API comprueba el
-rol, la organización, el importe y el estado. Tras un resultado desconocido,
-consulta la cotización. Reutiliza la misma clave y los mismos datos para la
-misma solicitud. Termina la configuración del pago en Nova.
 
 Quote reads require `cmr_quotes.list.v1` or `cmr_quotes.get.v1`. Changes require
 write consent and the matching `cmr_quotes.submit.v1`, `withdraw.v1`, `dismiss.v1`,

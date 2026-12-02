@@ -9,11 +9,8 @@ from nova_cli_public.errors import ApiError
 NAME = 'report_bug'
 OPERATION = 'bug_reports.create.v1'
 DESCRIPTION = ('Report a problem. Include only data you can share with Nova support. '
-    'Use the same report ID and content to retry. / Informa de un problema. '
-    'Incluye solo datos que puedas compartir con el soporte de Nova. '
-    'Usa el mismo ID de informe y contenido para reintentar.')
-UNKNOWN = ('The report outcome is unknown. Keep the report ID. Do not send a new report. / '
-    'Se desconoce el resultado del informe. Conserva el ID del informe. No envíes un informe nuevo.')
+    'Use the same report ID and content to retry.')
+UNKNOWN = ('The report outcome is unknown. Keep the report ID. Do not send a new report.')
 
 
 class Report(BaseModel):
@@ -41,7 +38,7 @@ class Report(BaseModel):
     @model_validator(mode='after')
     def total_photos(self):
         if sum(map(len, self.photos)) > 6_000_000:
-            raise ValueError('Photos are too large. / Las fotos son demasiado grandes.')
+            raise ValueError('Photos are too large.')
         return self
 
 
@@ -97,23 +94,23 @@ def cli_arguments(args):
     photos = list(values.get('photos') or [])
     files = getattr(args, 'photo_file', None) or []
     if len(photos) + len(files) > 3:
-        raise UsageError('Use at most three photos. / Usa un máximo de tres fotos.')
+        raise UsageError('Use at most three photos.')
     for filename in files:
         source = Path(filename)
         content_type = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp'}.get(source.suffix.lower())
         if content_type is None:
-            raise UsageError('Use PNG, JPEG, or WebP. / Usa PNG, JPEG o WebP.')
+            raise UsageError('Use PNG, JPEG, or WebP.')
         try:
             with source.open('rb') as stream:
                 content = stream.read(3_000_001)
         except OSError as exc:
-            raise UsageError('Cannot read the photo. / No se puede leer la foto.') from exc
+            raise UsageError('Cannot read the photo.') from exc
         if len(content) > 3_000_000:
-            raise UsageError('The photo is too large. / La foto es demasiado grande.')
+            raise UsageError('The photo is too large.')
         photos.append('data:' + content_type + ';base64,' + base64.b64encode(content).decode())
     values.setdefault('display_mode', 'cli')
     values['photos'] = photos
     try:
         return Report.model_validate(values).model_dump(exclude_none=True)
     except ValueError as exc:
-        raise UsageError('Check the report arguments. / Comprueba los argumentos del informe.') from exc
+        raise UsageError('Check the report arguments.') from exc

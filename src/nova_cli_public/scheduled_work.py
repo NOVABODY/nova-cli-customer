@@ -12,7 +12,7 @@ from nova_cli_public.errors import ApiError
 
 def calendar_date(value):
     if date.fromisoformat(value).isoformat() != value:
-        raise ValueError('Use YYYY-MM-DD. / Usa AAAA-MM-DD.')
+        raise ValueError('Use YYYY-MM-DD.')
     return value
 
 
@@ -53,7 +53,7 @@ def daily(args):
             raise ValueError()
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
-        raise ApiError('The acknowledgment outcome is unknown. Check the summary before trying again. / El resultado no se conoce. Consulta el resumen antes de intentar de nuevo.', code='outcome_unknown') if write else ApiError('Invalid daily work summary. / Resumen diario de trabajo no válido.') from None
+        raise ApiError('The acknowledgment outcome is unknown. Check the summary before trying again.', code='outcome_unknown') if write else ApiError('Invalid daily work summary.') from None
     return value
 
 
@@ -68,13 +68,13 @@ def run(args):
             raise ValueError()
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError):
-        raise ApiError('Invalid scheduled work response. / Respuesta de trabajo programado no válida.') from None
+        raise ApiError('Invalid scheduled work response.') from None
     return value
 
 
 COMMANDS = [{'command': 'daily-work scheduled', 'tool': 'list_dsp_scheduled_work',
     'grant': 'dashboards.dsp_scheduled_work.list.v1',
-    'description': 'Read scheduled fleet work. / Consulta el trabajo programado de la flota.',
+    'description': 'Read scheduled fleet work.',
     'arguments': [(['dsp_id'], {}), (['--service-date'], {'required': True})],
     'groups': [], 'handler': run, 'defaults': {}}]
 
@@ -82,8 +82,8 @@ for action, tool, grant in [('summary', 'get_dsp_daily_work_summary', 'get'),
         ('acknowledge', 'acknowledge_dsp_daily_work_summary', 'acknowledge')]:
     COMMANDS.append({'command': 'daily-work ' + action, 'tool': tool,
         'grant': 'dashboards.dsp_daily_work_summary.' + grant + '.v1',
-        'description': ('Mark a daily work summary as read. / Marca un resumen diario de trabajo como leído.' if action == 'acknowledge' else
-            'Read a daily work summary. / Consulta un resumen diario de trabajo.'),
+        'description': ('Mark a daily work summary as read.' if action == 'acknowledge' else
+            'Read a daily work summary.'),
         'arguments': [(['dsp_id'], {}), (['--service-date'], {'required': action == 'acknowledge', 'default': None})],
         'groups': [], 'handler': daily, 'defaults': {'daily_action': action},
         **({'scope': 'nova:read nova:write', 'effect': 'remote_write'} if action == 'acknowledge' else {})})

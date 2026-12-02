@@ -43,7 +43,7 @@ def create_server(service, *, file_root=None, announcements=None):
         if root is not None and not root.is_dir():
             raise OSError()
     except OSError:
-        raise UsageError("Select a folder with --file-root. / Selecciona una carpeta con --file-root.") from None
+        raise UsageError("Select a folder with --file-root.") from None
 
     from nova_cli_public.announcements import Feed, instructions, load
 
@@ -55,11 +55,11 @@ def create_server(service, *, file_root=None, announcements=None):
 
     def error(code, detail=None):
         messages = {
-            "document_too_large": "This PDF exceeds the 1 MiB tool limit. Use the CLI download with --out. / Este PDF supera el límite de 1 MiB de la herramienta. Usa la descarga de CLI con --out.",
+            "document_too_large": "This PDF exceeds the 1 MiB tool limit. Use the CLI download with --out.",
             "authentication_required": "Run nova auth login, then try again.",
             "forbidden": "Your Nova account cannot perform this operation.",
             "not_found": "This record is not available to your account.",
-            "credential_store_unavailable": "Unlock the OS credential store. / Desbloquee el almacén de credenciales del sistema.",
+            "credential_store_unavailable": "Unlock the OS credential store.",
             "invalid_arguments": "Check the tool arguments. Use a record ID from the list.",
             "unavailable": "Nova could not complete the request.",
             "outcome_unknown": "The change outcome is unknown. Check the record before trying again.",
@@ -78,7 +78,7 @@ def create_server(service, *, file_root=None, announcements=None):
     @server.list_tools()
     async def list_tools():
         return [types.Tool(name="get_announcements",
-                description="Read new features and repair offers. / Consulta novedades y ofertas de reparación.",
+                description="Read new features and repair offers.",
                 inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
                 outputSchema=Feed.model_json_schema(),
                 annotations=types.ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True))] + [
@@ -87,11 +87,11 @@ def create_server(service, *, file_root=None, announcements=None):
                 description=BY_TOOL[name].get("description", BY_TOOL[name]["command"])
                 + (
                     "" if name in body_quotes.MODELS else
-                    ". Change customer data. / Cambie los datos del cliente."
+                    ". Change customer data."
                     if name in WRITE_TOOLS and not BY_TOOL[name].get("read_only", False)
-                    else ". Update the local event inbox. / Actualice la bandeja de eventos local."
+                    else ". Update the local event inbox."
                     if name in EVENT_LOCAL_TOOLS
-                    else ". Read customer data. / Consulte los datos del cliente."
+                    else ". Read customer data."
                 ),
                 inputSchema=schema,
                 outputSchema=service.output_schema(name),
@@ -150,7 +150,7 @@ def create_server(service, *, file_root=None, announcements=None):
             if name in SHOP_STEPS or name in ('upload_capacity_evidence', 'preview_bundle_defect_removal', 'remove_bundle_defect'):
                 message = str(exc)
                 if name == PDF and exc.code == 'document_too_large':
-                    message = 'This PDF exceeds 1 MiB. Use bundle-shop fmc-pdf REF UNIT --out packet.pdf. / Este PDF supera 1 MiB. Usa bundle-shop fmc-pdf REF UNIT --out packet.pdf.'
+                    message = 'This PDF exceeds 1 MiB. Use bundle-shop fmc-pdf REF UNIT --out packet.pdf.'
                 return types.CallToolResult(isError=True,
                     content=[types.TextContent(type='text', text=message)],
                     structuredContent={'error': {'code': exc.code or {
@@ -187,14 +187,14 @@ def create_server(service, *, file_root=None, announcements=None):
                     '--storage-key=' + arguments['storage_key'], '--category', arguments['category'],
                     '--idx', str(arguments.get('idx', 0)), '--out', 'pave-image.bin'])
                 return types.CallToolResult(isError=True, structuredContent={'error': {'code': exc.code}},
-                    content=[types.TextContent(type='text', text=f'Use {command}. / Usa {command}.')])
+                    content=[types.TextContent(type='text', text=f'Use {command}.')])
             if exc.code in {"document_too_large", "archive_too_large"}:
                 if exc.code == "archive_too_large":
                     command = shlex.join(["nova", "--profile", service.client.profile.name, "body-repair", "documentation", "--out", "documentation.zip",
                         "--lang", arguments.get("lang", "en"), "--", arguments["request_ref"]])
                     return types.CallToolResult(isError=True,
                         structuredContent={"error": {"code": exc.code}},
-                        content=[types.TextContent(type="text", text=f"Use {command}, or open the order in Nova. / Usa {command}, o abre la orden en Nova.")])
+                        content=[types.TextContent(type="text", text=f'Use {command}, or open the order in Nova.')])
                 return error(exc.code)
             reset = cursor_reset_detail(exc) if name.startswith("events_") else None
             if reset:
@@ -236,7 +236,7 @@ def main():
         prog="nova-mcp", description="Nova Fora customer tools over local stdio."
     )
     parser.add_argument("--profile", required=True)
-    parser.add_argument("--file-root", help="Folder for local input files. / Carpeta para archivos de entrada locales.")
+    parser.add_argument("--file-root", help="Folder for local input files.")
     args = parser.parse_args()
     try:
         profile = ConfigStore().get_profile(args.profile)
@@ -247,7 +247,7 @@ def main():
     except ModuleNotFoundError as exc:
         if exc.name != "mcp":
             raise
-        print("Install the MCP extra from the approved release wheel: python3 -m pip install './nova_fora_cli-0.1.0-py3-none-any.whl[mcp]'. / Instala MCP desde el archivo wheel de la versión aprobada.", file=sys.stderr)
+        print("Install the MCP extra from the approved release wheel: python3 -m pip install './nova_fora_cli-0.1.0-py3-none-any.whl[mcp]'.", file=sys.stderr)
         raise SystemExit(2) from None
     except NovaCliError as exc:
         parser.error(str(exc))

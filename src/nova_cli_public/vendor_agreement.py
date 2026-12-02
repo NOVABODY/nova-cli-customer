@@ -17,12 +17,12 @@ def run(args):
     try:
         return Status.model_validate(value).model_dump()
     except ValueError:
-        raise ApiError('Invalid agreement status. / Estado del contrato no válido.') from None
+        raise ApiError('Invalid agreement status.') from None
 
 
 COMMANDS = [{
     'command': 'vendor-agreement status', 'tool': 'get_vendor_agreement_status',
     'grant': 'vendor_agreement.status.get.v1',
-    'description': 'Read your organization’s agreement status. A vendor administrator must sign at review_url. / Consulte el estado del contrato de su organización. Un administrador del proveedor debe firmar en review_url.',
+    'description': 'Read your organization’s agreement status. A vendor administrator must sign at review_url.',
     'arguments': [], 'groups': [], 'handler': run,
 }]
