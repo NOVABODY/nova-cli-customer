@@ -1,4 +1,3 @@
-
 # Command reference
 
 Generated from this release's `nova capabilities --json`. Use that command for full
@@ -372,7 +371,6 @@ operations in local MCP. Delegated clients need fresh
 `capacity.offers.staff.get.v1` and `capacity.fee.waive.v1` consent. The API keeps
 role/tenant checks and records the actual principal. After an unknown outcome,
 read the bundle before trying again. The API owns role and tenant authorization.
-
 ### Repair category corrections
 
 `nova defect set-category FD-42 --repair-group CMR --expected-updated-at 2026-11-10T12:00:00Z` requires site-admin access.
@@ -492,6 +490,11 @@ The local MCP tools use the same fields: `attachments`, `reuse_evidence_id`,
 `line`, and `file`. Existing role, tenant, and explicit write-consent rules apply.
 After an unknown write result, read the evidence before another attempt.
 
+MCP locales usan los mismos campos y permisos. Si no se conoce el resultado de un
+cambio, consulta la evidencia antes de otro intento.
+
+Evidence uploads accept up to 10 files. Each file and all files combined must be at most 50 MiB after base64 decoding.
+
 ## AMR draft prices
 
 A site admin can set the three percentage bands and transport cost per van for
@@ -552,3 +555,6 @@ it does not improve the 50% no-charge exit test. Removed defects remain gray
 at the end of the defect list with the removal actor and time. Nova Fora staff
 reserve the right to review the van after repairs to confirm that the defect
 was left as-is. Read the bundle after an unknown outcome before another attempt.
+
+`capacity-evidence removal-preview --ref REF --unit N --number N`.
+`capacity-evidence remove-defect`. No requiere un archivo de la FMC. Retira

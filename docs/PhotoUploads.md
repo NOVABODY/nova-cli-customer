@@ -1,4 +1,3 @@
-
 # Photo uploads
 
 Requires the coordinated API release; do not release this client ahead of it.

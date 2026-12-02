@@ -1,4 +1,3 @@
-
 # Nova CLI
 
 The `nova-fora-cli` distribution provides the customer Nova Fora client. It signs in through your browser and uses the existing
@@ -69,6 +68,9 @@ credential store; it does not save credentials in files.
 confirmed. Disconnect the connection in Nova account settings. A timeout does
 not restore local credentials or retry the request. The API must include the
 revocation endpoint before this client can confirm server disconnect.
+
+removes only the local profile and its credential. Use a separate profile for
+each Nova host. `NOVA_PUBLIC_PROFILE` can select a saved public profile.
 
 ## Local MCP
 
@@ -215,7 +217,6 @@ read and reconcile the work-order snapshot, then initialize a private local inbo
 ```sh
 nova auth login --operations "workshop_events.list.v1 work_orders.list.v1 work_orders.get.v1"
 nova events head --vendor-workshop-id 3 --json
-
 # Reconcile the snapshot before saving its bootstrap cursor.
 nova events init --vendor-workshop-id 3 --state-file ./events.sqlite --after CURSOR --snapshot-reconciled
 nova events watch --vendor-workshop-id 3 --state-file ./events.sqlite
@@ -379,6 +380,8 @@ Read a stored Body PAVE image with `nova body-repair pave-image
 --storage-key=KEY --category panel --idx 0 --out image.bin`. Use the selected
 public profile (`--profile NAME`). PNG, JPEG and WebP bytes retain their format.
 CLI limit: 64 MiB; local MCP limit: 1 MiB. Oversize tools return a CLI command.
+The API controls scope and POST evidence holds. This command does not run a scan,
+fetch a provider URL, or change a report. Explicit image-read consent is required.
 
 Read permitted inspection evidence with `nova inspection list --page 1 --per-page 20`
 and `nova inspection get INS-42`. List accepts DSP/van, date, result and status filters.
@@ -393,6 +396,14 @@ to read permitted photo metadata. The response retains `items`, `total` and
 all permitted fields. This read requires `defects.photos.list.v1` consent.
 It does not fetch a provider URL or download files. Use the existing
 `defect photos` command to download photos.
+
+Review pending defects with `nova defect-review queue --limit 50`. Read the
+history with `nova defect-review history FD-1`. Use `nova defect-review approve
+FD-1` or `nova defect-review reject FD-1 --reject-reason-code duplicate` to record
+a decision. Run `nova capabilities --command "defect-review approve" --json` for
+all routing fields. Request the exact `defect_reviews.queue.list.v1`,
+`defect_reviews.list.v1`, `defect_reviews.approve.v1`, or
+`defect_reviews.reject.v1` operations at sign-in. Decisions require write scope.
 
 Use `nova vehicle decode-vin 1FTBR1C80MKA12345` to read VIN data. Use
 `nova vehicle update VAN-1 --data '{"plate":"NEW123"}'` to change van data.
@@ -422,7 +433,15 @@ Use `vehicle update-note VAN-7 3 --body Fixed` or `vehicle delete-note VAN-7 3`
 for a note that you can manage. Request `vehicles.notes.update.v1` or
 `vehicles.notes.delete.v1` with write consent. The API checks note ownership
 and van access. List up to 200 notes with `vehicle list-notes VAN-7 --limit 200`.
-Cambia o elimina una nota que puedas gestionar con `vehicle update-note` o
+The server checks note ownership and the current connection permissions.
+Read native repair requests with `nova repair-request list`, `get RR-7`, or
+`external-vendor-options RR-7`. Stdio tools are `list_repair_requests`,
+`get_repair_request` and `list_repair_request_external_vendor_options`. Request
+`repair_requests.list.v1`, `repair_requests.get.v1` or
+`repair_requests.external_vendor_options.list.v1` at sign-in. List filters use
+the native status and rental routing fields; one page defaults to 100 records
+and permits at most 500. Native fields and totals stay unchanged. Routing and
+approval mutations are excluded. Companion API admission must be deployed.
 
 Aggregate reports use `report work-order-completion`, `report repair-metrics`, and
 `report inspection-compliance`. The local MCP tools are
@@ -443,6 +462,7 @@ Request `repair_requests.cancel.v1` and write consent. The API cancels eligible
 child work orders and sends the existing notifications. Completed requests
 remain fulfilled; the returned status reflects the native rollup. Read the
 request after an unknown outcome before another attempt.
+Cancela una solicitud con `repair-request cancel RR-7`. La API cancela las
 
 Use `nova repair-request dismiss-rental-routing RR-7`, or local stdio tool
 `dismiss_rental_routing`, to dismiss an obsolete rental routing reminder.
@@ -571,6 +591,14 @@ Shop agents can schedule only their own workshop. The API checks the active
 scan switch, saved PAVE link, roles and booking state. A person performs the scan.
 After `outcome_unknown`, read the current schedule before another write.
 
+`nova inspection-recap report DSP_ID` reads the released first-platform recap
+within the current recipient's station scope. It cannot generate, release, or
+send a recap. `nova vendor-referral list` and `nova vendor-referral submit` use
+the existing referral workflow. Submission requires `--contact-consent` and
+repeated `--repair-types` options. These actions do not scope a vendor or dispatch
+repairs. Each command and matching stdio MCP tool has its own delegated operation
+consent. Existing browser/S256 login and public profile storage are unchanged.
+
 `nova defect list --first-recap-dsp-id 7 --no-open-only` reads the released recap critical cohort under current recipient scope. The same optional MCP filter uses `defects.list.v1`. Membership is historical; repair status and critical labels are current. Resolved records remain unless another filter excludes them. This does not grant access to another DSP.
 
 ## Station tire vendor setup
@@ -635,13 +663,11 @@ user before confirmation.
 
 See [photo uploads](docs/PhotoUploads.md) for custody files, completion evidence,
 consent and transport limits in the coordinated candidate release.
-
 ## Shop steps without payment writes
 
 See [bought bundle shop steps](docs/BundleShopSteps.md) for FMC packets,
 authorization evidence, pickup dates, zero-price exits and Nova contact. Purchase,
 initial pickup readiness and payment changes use the API response’s `browser_url`.
-
 ## Shop ratings
 
 Read `list_pending_vendor_feedback` and select exactly one repair. Confirm the
@@ -912,6 +938,7 @@ quotes. The default pending list does not include all submitted quotes. Updating
 API output retain their existing fields.
 
 CMR submission requires integer `parts_cents` and `labor_cents`; Nova derives the
+combined amount.
 
 ### Send a rental repair to a shop at DSP cost
 
@@ -923,7 +950,7 @@ caller's role, tenant, consent and the shop's other eligibility rules. For rush
 work, also set `is_rush: true` and `rush_acknowledged: true` after the rush
 warning is accepted. Read the existing request before retrying an uncertain write.
 
-### No-charge CMR quotes
+### No-charge CMR quotes / Cotizaciones CMR sin cargo
 
 If the total quote price is $0, confirm that the customer will not be charged
 for the repairs. Then set `no_charge_confirmed: true` in the CLI JSON

@@ -1,4 +1,3 @@
-
 # Shop steps without payment writes
 
 ## Bought bundle shop steps
@@ -47,6 +46,8 @@ check consent, policy and principal after 403; 404 means the bundle/van or shop
 role is unavailable. For 409, read the current state, price and deadline; use
 `browser_url` for payment. Use a smaller evidence file after 413. Check fields,
 file or window after 422. Existing idempotency refusals remain failures.
+
+no se conoce, consulta el registro antes de otro intento.
 
 Browser links must use HTTPS, the configured Nova web origin, and the matching
 `/bundle-offers/{ref}` path. Unsafe links are removed with an English note.

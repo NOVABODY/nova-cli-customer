@@ -1,4 +1,3 @@
-
 # Command compatibility
 
 Use `nova capabilities --json` for the commands, arguments, tool names, effects,

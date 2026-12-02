@@ -1,4 +1,3 @@
-
 # Route repairs to a bundle vendor
 
 Use the existing `route_repair_request` tool with an exact workshop. A bundle
@@ -14,3 +13,5 @@ mark. Automatic routing keeps normal ranking. `create_admin_bundle` accepts
 these client changes do not deploy the API or publish a package.
 
 ## Asigna reparaciones a un proveedor de paquetes
+
+publican un paquete.

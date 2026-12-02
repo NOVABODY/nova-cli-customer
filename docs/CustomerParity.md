@@ -1,4 +1,3 @@
-
 # Customer workflow coverage
 
 This release supplies named customer commands and local MCP tools. Run
@@ -61,6 +60,8 @@ Each change sends one idempotency key and does not retry automatically. After
 an unknown outcome, read the quote. Use the same key and input for the same
 request; a new key can create another quote. Complete payment setup in Nova.
 Listing a command or tool does not grant permission.
+
+Cotizaciones CMR y CNMR: usa importes en centavos enteros. La API comprueba el
 
 Quote reads require `cmr_quotes.list.v1` or `cmr_quotes.get.v1`. Changes require
 write consent and the matching `cmr_quotes.submit.v1`, `withdraw.v1`, `dismiss.v1`,

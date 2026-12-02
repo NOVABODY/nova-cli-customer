@@ -1,4 +1,3 @@
-
 # Submit a Body repair quote
 
 Read the request detail and current scope revision. Show the user the current
