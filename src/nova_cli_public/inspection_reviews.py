@@ -14,21 +14,16 @@ from nova_cli_public.errors import ApiError
 Identifier = Annotated[int, Field(strict=True, gt=0, le=2147483647)]
 Comment = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
 Token = Annotated[str, StringConstraints(min_length=1, max_length=128, pattern=r'^\S+$')]
-UNKNOWN = 'outcome_unknown: Read the review before another attempt. / Consulta la revisión antes de otro intento.'
+UNKNOWN = 'outcome_unknown: Read the review before another attempt.'
 STALE = ('inspection_review_preview_stale: The review changed after the preview. Nothing was applied. '
-    'Check the new effects, then preview and complete again. / La revisión cambió después de la vista previa. '
-    'No se aplicó nada. Revisa los nuevos efectos y vuelve a generar la vista previa y completar.')
+    'Check the new effects, then preview and complete again.')
 UNDECIDED = ('inspection_review_undecided: Some defects have no decision. Set a verdict for each one, or use '
-    'confirm_remaining to confirm the rest. Nothing was applied. / Algunos defectos no tienen decisión. Guarda un '
-    'resultado para cada uno o usa confirm_remaining para confirmar el resto. No se aplicó nada.')
+    'confirm_remaining to confirm the rest. Nothing was applied.')
 ALREADY_APPLIED = ('An earlier review pass already applied this correction, so this draft cannot change it. Read the '
-    'review and keep that decision. / Una revisión anterior ya aplicó esta corrección y este borrador no puede '
-    'cambiarla. Consulta la revisión y mantén esa decisión.')
+    'review and keep that decision.')
 GROUP_LOCKED = ('recategorize_not_allowed: The repair group of this defect cannot be changed now. Choose Confirm or '
-    'Not valid instead. Nothing was applied. / El grupo de reparación de este defecto no se puede cambiar ahora. '
-    'Elige Confirmar o No válido. No se aplicó nada.')
-BLOCKED = ('inspection_review_blocked: Change the verdict of the blocked defects listed above. Nothing was applied. '
-    '/ Cambia el resultado de los defectos bloqueados de la lista. No se aplicó nada.')
+    'Not valid instead. Nothing was applied.')
+BLOCKED = ('inspection_review_blocked: Change the verdict of the blocked defects listed above. Nothing was applied.')
 # 409 refusals that the caller can fix; each message says how.
 REFUSALS = {'inspection_review_undecided': UNDECIDED, 'recategorize_not_allowed': GROUP_LOCKED,
     'quality_rejection_already_applied': 'quality_rejection_already_applied: ' + ALREADY_APPLIED,
@@ -52,7 +47,7 @@ class Queue(Query):
     @model_validator(mode='after')
     def valid_since(self):
         if self.submitted_since is not None and datetime.fromisoformat(self.submitted_since).tzinfo is None:
-            raise ValueError('Use a date with a time zone. / Usa una fecha con zona horaria.')
+            raise ValueError('Use a date with a time zone.')
         return self
 
 
@@ -90,7 +85,7 @@ class Item(Observation):
     @model_validator(mode='after')
     def valid_verdict(self):
         if (self.verdict == 'recategorized') != (self.group_to is not None) or (self.verdict == 'invalid') != (self.invalid_reason is not None):
-            raise ValueError('Use the fields for this verdict. / Usa los campos para este resultado.')
+            raise ValueError('Use the fields for this verdict.')
         return self
 
 
@@ -131,25 +126,25 @@ GRANTS = dict(zip(MODELS, ['inspection_reviews.queue.list.v1', 'inspection_revie
     'inspection_reviews.completion_preview.get.v1', 'inspection_reviews.complete.v1',
     'inspection_reviews.quality.get.v1', 'inspection_reviews.feedback.list.v1',
     'inspection_reviews.feedback.summary.get.v1', 'inspection_reviews.feedback.seen.v1']))
-DESCRIPTIONS = dict(zip(MODELS, ['Read the inspection review queue. / Consulta la cola de revisión de inspecciones.',
-    'Read an inspection review. / Consulta una revisión de inspección.',
-    'Start or resume an inspection review. Site admin only. / Inicia o retoma una revisión de inspección. Solo para administradores del sitio.',
-    'Save a verdict and an optional comment as a draft. Nothing changes for the DSP or shop until you complete the review. / Guarda un resultado y un comentario opcional como borrador. Nada cambia para el DSP ni el taller hasta que completes la revisión.',
-    'Clear a draft verdict so the defect is not reviewed again. / Borra un resultado en borrador para que el defecto vuelva a quedar sin revisar.',
-    'List what completing the review will do: queue removals, shop request withdrawals, group changes, comments, ungrounding and the score change. Changes nothing. / Muestra lo que hará completar la revisión: retiros de la cola, solicitudes al taller retiradas, cambios de grupo, comentarios, desinmovilizaciones y el cambio de puntuación. No cambia nada.',
-    'Complete the review and apply every draft at once. Requires preview_token from preview_inspection_review: show its effects to the reviewer first. If the review changed, nothing is applied and the new effects are returned; preview again and do not retry on your own. / Completa la revisión y aplica todos los borradores a la vez. Requiere preview_token de preview_inspection_review: muestra antes sus efectos al revisor. Si la revisión cambió, no se aplica nada y se devuelven los nuevos efectos; vuelve a generar la vista previa y no lo reintentes por tu cuenta.',
-    'Read inspector quality scores. / Consulta las puntuaciones de calidad de los inspectores.',
-    'Read inspection review feedback. / Consulta los comentarios de revisión de inspecciones.',
-    'Read your review feedback summary: unseen corrections, latest review and score. / Consulta el resumen de tus comentarios de revisión: correcciones sin ver, la última revisión y la puntuación.',
-    'Mark one of your own feedback items as seen (Got it). Only the inspector who owns it can do this. / Marca como visto uno de tus comentarios (Entendido). Solo puede hacerlo el inspector al que pertenece.']))
+DESCRIPTIONS = dict(zip(MODELS, ['Read the inspection review queue.',
+    'Read an inspection review.',
+    'Start or resume an inspection review. Site admin only.',
+    'Save a verdict and an optional comment as a draft. Nothing changes for the DSP or shop until you complete the review.',
+    'Clear a draft verdict so the defect is not reviewed again.',
+    'List what completing the review will do: queue removals, shop request withdrawals, group changes, comments, ungrounding and the score change. Changes nothing.',
+    'Complete the review and apply every draft at once. Requires preview_token from preview_inspection_review: show its effects to the reviewer first. If the review changed, nothing is applied and the new effects are returned; preview again and do not retry on your own.',
+    'Read inspector quality scores.',
+    'Read inspection review feedback.',
+    'Read your review feedback summary: unseen corrections, latest review and score.',
+    'Mark one of your own feedback items as seen (Got it). Only the inspector who owns it can do this.']))
 EFFECTS = {
-    'reject_from_dsp_queue': 'removed from the DSP queue / se retira de la cola del DSP',
-    'withdraw_shop_request': 'shop request withdrawn / se retira la solicitud al taller',
-    'score_only_invalid': 'not valid, score only / no válido, solo puntuación',
-    'group_change': 'repair group changes / cambia el grupo de reparación',
-    'comment': 'comment posted / se publica el comentario',
-    'unground': 'grounding resolved / se resuelve la inmovilización',
-    'confirm': 'confirmed / confirmado',
+    'reject_from_dsp_queue': 'removed from the DSP queue',
+    'withdraw_shop_request': 'shop request withdrawn',
+    'score_only_invalid': 'not valid, score only',
+    'group_change': 'repair group changes',
+    'comment': 'comment posted',
+    'unground': 'grounding resolved',
+    'confirm': 'confirmed',
 }
 
 
@@ -191,13 +186,13 @@ def effect_lines(preview):
             text += f" ({effect.get('from')} -> {effect.get('to')})"
         if kind == 'comment' and effect.get('visibility'):
             text += f" ({effect['visibility']})"
-        lines.append(f"Defect / Defecto {effect.get('observation_id')}: {text}")
+        lines.append(f"Defect {effect.get('observation_id')}: {text}")
     for blocker in preview.get('blocking') or []:
-        lines.append(f"Defect / Defecto {blocker.get('observation_id')}: blocked / bloqueado ({blocker.get('code')})")
+        lines.append(f"Defect {blocker.get('observation_id')}: blocked ({blocker.get('code')})")
     score = preview.get('score') or {}
     if score:
         before, after = (('-' if score.get(key) is None else score[key]) for key in ('before', 'after'))
-        lines.append(f"Score / Puntuación {score.get('inspector_name') or score.get('inspector_id')}: {before} -> {after}")
+        lines.append(f"Score {score.get('inspector_name') or score.get('inspector_id')}: {before} -> {after}")
     return lines
 
 
@@ -235,7 +230,7 @@ def execute(client, name, arguments):
     if name == SEEN and result is None:
         return {'item_id': query.item_id, 'seen': True}
     if not isinstance(result, dict):
-        raise ApiError(UNKNOWN, code='outcome_unknown') if name in WRITES else ApiError('Invalid review response. / Respuesta de revisión no válida.')
+        raise ApiError(UNKNOWN, code='outcome_unknown') if name in WRITES else ApiError('Invalid review response.')
     return result
 
 
@@ -247,7 +242,7 @@ def complete_command(args):
     token = args.preview_token
     if token is None:
         preview = execute(client, PREVIEW, base)
-        for line in effect_lines(preview) or ['No effects. / Sin efectos.']:
+        for line in effect_lines(preview) or ['No effects.']:
             print(line, file=sys.stderr)
         blocking = preview.get('blocking') or []
         if blocking:

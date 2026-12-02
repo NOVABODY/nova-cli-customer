@@ -24,15 +24,15 @@ PICKUP = 'update_bundle_pickup'
 NO_CHARGE = 'confirm_bundle_no_charge'
 CONTACT = 'request_bundle_contact'
 REJECT = 'reject_cmr_bundle'
-UNKNOWN = 'The outcome is unknown. Read the vans before another attempt. / El resultado no se conoce. Consulta las vans antes de otro intento.'
-BROWSER = 'Open browser_url to buy, set initial pickup or change payment. / Abre browser_url para comprar, programar la recogida inicial o cambiar el pago.'
+UNKNOWN = 'The outcome is unknown. Read the vans before another attempt.'
+BROWSER = 'Open browser_url to buy, set initial pickup or change payment.'
 GUIDANCE = {
-    401: 'Connect again. / Conecta de nuevo.',
-    403: 'Check consent, policy and account permissions. / Comprueba el consentimiento, la política y los permisos de la cuenta.',
-    404: 'This bundle or van is not available for your shop role. / Este paquete o van no está disponible para tu rol del taller.',
-    409: 'Read the vans for the current price, deadline and step. ' + BROWSER + ' / Consulta las vans para ver el precio, el plazo y el paso actual.',
-    413: 'Use a smaller evidence file. / Usa un archivo de evidencia más pequeño.',
-    422: 'Check the fields, file and date window. / Comprueba los campos, el archivo y el horario.',
+    401: 'Connect again.',
+    403: 'Check consent, policy and account permissions.',
+    404: 'This bundle or van is not available for your shop role.',
+    409: 'Read the vans for the current price, deadline and step. ' + BROWSER + '',
+    413: 'Use a smaller evidence file.',
+    422: 'Check the fields, file and date window.',
 }
 
 
@@ -61,26 +61,26 @@ class Pickup(Van):
         if value is None:
             return value
         if not isinstance(value, str) or not re.match(r'^\d{4}-\d{2}-\d{2}T', value):
-            raise ValueError('Use an ISO 8601 time with a UTC offset. / Usa una hora ISO 8601 con zona horaria.')
+            raise ValueError('Use an ISO 8601 time with a UTC offset.')
         return value
 
     @field_validator('pickup_date', 'estimated_return_date', mode='before')
     @classmethod
     def calendar_date(cls, value):
         if value is not None and type(value) is not date and (not isinstance(value, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', value)):
-            raise ValueError('Use a date: YYYY-MM-DD. / Usa una fecha: YYYY-MM-DD.')
+            raise ValueError('Use a date: YYYY-MM-DD.')
         return value
 
     @model_validator(mode='after')
     def ordered(self):
         if self.pickup_date is not None:
             if self.start is not None or self.end is not None:
-                raise ValueError('Use a date without times. / Usa una fecha sin horas.')
+                raise ValueError('Use a date without times.')
             return self
         if self.start is None or self.end is None:
-            raise ValueError('Provide a pickup date. / Indica una fecha de recogida.')
+            raise ValueError('Provide a pickup date.')
         if self.end <= self.start:
-            raise ValueError('End must follow start. / El fin debe ser posterior al inicio.')
+            raise ValueError('End must follow start.')
         return self
 
 
@@ -112,11 +112,11 @@ OUTPUTS = {REJECT: RejectionReceipt, PICKUP: PickupReceipt, NO_CHARGE: NoChargeR
 WRITES = {PICKUP, NO_CHARGE, CONTACT, REJECT}
 SUFFIXES = {PDF: 'fmc.pdf', PICKUP: 'pickup', NO_CHARGE: 'confirm-no-charge', CONTACT: 'contact'}
 DESCRIPTIONS = {
-    REJECT: 'Reject all remaining work in an accepted CMR bundle before any van leaves for repair or work starts. Give a reason. Accepted fee terms still apply. / Rechaza todo el trabajo pendiente de un paquete CMR aceptado antes de que una van salga para reparación o comience el trabajo. Indica el motivo. Se mantienen los términos de cargos aceptados.',
-    PDF: 'Download the FMC packet. Nova does not send it to the FMC. Use upload_capacity_evidence with kind=pending after submission, or kind=authorization with authorization_number and a file. / Descarga el paquete FMC. Nova no lo envía a la FMC. Usa upload_capacity_evidence con kind=pending tras enviarlo, o kind=authorization con authorization_number y un archivo.',
-    PICKUP: 'Change pickup dates, or book transport for a paid or waived van. Initial readiness stays in the browser. DSP approval and live API rules apply. / Cambia las fechas de recogida o programa transporte para una van pagada o exenta. La preparación inicial se hace en el navegador. Se aplican la aprobación del DSP y las reglas de la API.',
-    NO_CHARGE: 'Confirm a zero-price exit with reviewed declines. No payment is made. / Confirma una salida sin cobro con rechazos revisados. No se hace ningún pago.',
-    CONTACT: 'Request Nova contact for a lapsed van with debt. Report requested or already_requested. No debt is paid. / Solicita contacto de Nova para una van vencida con deuda. Indica requested o already_requested. No se paga ninguna deuda.',
+    REJECT: 'Reject all remaining work in an accepted CMR bundle before any van leaves for repair or work starts. Give a reason. Accepted fee terms still apply.',
+    PDF: 'Download the FMC packet. Nova does not send it to the FMC. Use upload_capacity_evidence with kind=pending after submission, or kind=authorization with authorization_number and a file.',
+    PICKUP: 'Change pickup dates, or book transport for a paid or waived van. Initial readiness stays in the browser. DSP approval and live API rules apply.',
+    NO_CHARGE: 'Confirm a zero-price exit with reviewed declines. No payment is made.',
+    CONTACT: 'Request Nova contact for a lapsed van with debt. Report requested or already_requested. No debt is paid.',
 }
 
 
@@ -157,7 +157,7 @@ def refresh(client, ref, value):
         refreshed = bundle_workflow.execute(client, 'list_bought_bundle_vans', {'ref': ref})
         return {**value, **refreshed}
     except NovaCliError:
-        return {**value, 'refresh_required': True, 'message': 'The step succeeded. Could not refresh. Read the vans before another step. / El paso se completó. No se pudo actualizar. Consulta las vans antes de otro paso.'}
+        return {**value, 'refresh_required': True, 'message': 'The step succeeded. Could not refresh. Read the vans before another step.'}
 
 
 def command(args):
@@ -168,11 +168,11 @@ def command(args):
     if name == PDF:
         destination = Path(args.out).expanduser().absolute()
         if os.path.lexists(destination):
-            raise UsageError('The output file exists. / El archivo de salida ya existe.')
+            raise UsageError('The output file exists.')
     try:
         result = execute(client_from_args(args), name, arguments, pdf_max_bytes=10 * 1024 * 1024)
     except ValidationError as exc:
-        raise UsageError('Check the van and dates. / Comprueba la van y las fechas.') from exc
+        raise UsageError('Check the van and dates.') from exc
     if name == PDF:
         from nova_cli_public.body_documents import publish
         return {**publish(result, destination, 'application/pdf'), 'message': DESCRIPTIONS[PDF]}

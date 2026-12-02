@@ -46,7 +46,7 @@ def run(args):
             repair.Report.model_validate(value)
             json.dumps(value, allow_nan=False)
         except (ValueError, TypeError, RecursionError):
-            raise ApiError('Invalid report response. / Respuesta de informe no válida.') from None
+            raise ApiError('Invalid report response.') from None
         return value
     value = legacy_reads.client_from_args(args).request('GET', '/dashboards/reports/' + name[4:-7].replace('_', '-'), query=query)
     try:
@@ -64,19 +64,19 @@ def run(args):
             raise ValueError()
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError):
-        raise ApiError('Invalid report response. / Respuesta de informe no válida.') from None
+        raise ApiError('Invalid report response.') from None
     return value
 
 
 COMMANDS = [{'command': 'report ' + name.replace('_', '-'), 'tool': 'get_' + name + '_report',
-    'description': 'Read the ' + name.replace('_', ' ') + ' report. / Consulta el informe ' + {'work_order_completion': 'de finalización de órdenes de trabajo', 'repair_metrics': 'de métricas de reparación', 'inspection_compliance': 'de cumplimiento de inspecciones'}[name] + '.',
+    'description': 'Read the ' + name.replace('_', ' ') + ' report.',
     'grant': 'reports.' + name + '.get.v1', 'groups': [], 'handler': run,
     'defaults': {'aggregate_tool': 'get_' + name + '_report'},
     'arguments': [(['--' + key.replace('_', '-')], {'default': None})
                   for key in MODELS['get_' + name + '_report'].model_fields]} for name in REPORTS]
 
 COMMANDS.append({'command': 'report fleet-repair-value', 'tool': repair.TOOL,
-    'description': 'Read fleet repair values. Site administrators only. / Consulta los valores de reparación de la flota. Solo administradores del sitio.',
+    'description': 'Read fleet repair values. Site administrators only.',
     'grant': repair.GRANT, 'groups': [], 'handler': run, 'defaults': {'aggregate_tool': repair.TOOL},
     'arguments': [(['--' + key.replace('_', '-')],
         {'action': 'append', 'default': None} if key in ('station_code', 'repair_category') else

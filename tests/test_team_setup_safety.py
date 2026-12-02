@@ -15,7 +15,7 @@ def test_untrusted_setup_link_is_rejected_without_disclosure(url):
     with pytest.raises(ValueError, match="Setup link not available") as error:
         result("start_slack_setup", {"authorize_url": url})
     assert url not in str(error.value)
-    assert "Reintenta" in str(error.value)
+    assert "Retry" in str(error.value)
 
 
 @pytest.mark.parametrize("url", [
@@ -93,7 +93,7 @@ def test_list_uses_real_client_and_pending_query(monkeypatch, through_cli):
 
 
 @pytest.mark.parametrize("url", ["javascript:alert(1)", "https://slack.com.evil.test/authorize"])
-def test_setup_dispatch_returns_safe_bilingual_link_error(url):
+def test_setup_dispatch_returns_safe_english_link_error(url):
     from nova_cli_public.errors import ApiError
     from nova_cli_public.team_setup import execute
 
@@ -102,7 +102,7 @@ def test_setup_dispatch_returns_safe_bilingual_link_error(url):
             return {"authorize_url": url}
     with pytest.raises(ApiError, match="Setup link not available") as error:
         execute(Api(), "start_slack_setup", {})
-    assert url not in str(error.value) and "Reintenta" in str(error.value)
+    assert url not in str(error.value) and "Retry" in str(error.value)
 
 
 @pytest.mark.parametrize("name,arguments", [
@@ -135,5 +135,5 @@ def test_setup_503_write_outcome_is_unknown_without_retry(name, arguments):
         execute(api, name, arguments)
     assert error.value.code == "outcome_unknown" and error.value.status == 503
     assert "Check invitations or Slack status" in str(error.value)
-    assert "Consulta" in str(error.value) and "PRIVATE" not in str(error.value)
+    assert "Check invitations or Slack status before another attempt." in str(error.value) and "PRIVATE" not in str(error.value)
     assert len(calls) == 1

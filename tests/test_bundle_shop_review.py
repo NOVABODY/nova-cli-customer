@@ -34,7 +34,7 @@ def test_untrusted_browser_links_are_dropped(url):
     value = bundle_workflow.safe_browser_urls({'vans': [{'browser_url': url}]}, 'https://app.example', 'B-1')
     van = value['vans'][0]
     assert 'browser_url' not in van
-    assert 'Browser link' in van['browser_url_note'] and 'enlace' in van['browser_url_note']
+    assert 'Browser link' in van['browser_url_note'] and 'enlace' not in van['browser_url_note']
 
 
 def test_configured_origin_bundle_link_is_preserved():

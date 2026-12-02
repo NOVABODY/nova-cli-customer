@@ -7,18 +7,18 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 
 Positive = Annotated[int, Field(ge=1, le=2147483647)]
 Codes = Annotated[list[Annotated[str, Field(pattern=r'^[A-Z0-9][A-Z0-9_-]{0,19}$')]], Field(min_length=1, max_length=1000)]
-UNKNOWN = 'The outcome is unknown. Read the schedule before trying again. / El resultado no se conoce. Consulta el programa antes de intentar de nuevo.'
+UNKNOWN = 'The outcome is unknown. Read the schedule before trying again.'
 
 
 def aware(value):
     if datetime.fromisoformat(value).utcoffset() is None:
-        raise ValueError('Include a UTC offset. / Incluye un desfase UTC.')
+        raise ValueError('Include a UTC offset.')
     return value
 
 
 def local_clock(value):
     if time.fromisoformat(value).tzinfo is not None:
-        raise ValueError('Use local time without an offset. / Usa la hora local sin desfase.')
+        raise ValueError('Use local time without an offset.')
     return value
 
 
@@ -72,7 +72,7 @@ class UpdateRecurrence(Scope):
     @model_validator(mode='after')
     def explicit_change(self):
         if not self.model_dump(exclude={'workshop_id', 'recurrence_id'}, exclude_none=True):
-            raise ValueError('Select a change. / Selecciona un cambio.')
+            raise ValueError('Select a change.')
         return self
 
 
@@ -195,7 +195,7 @@ def execute(client, name, arguments):
         return validate_result(name, value, {**arguments, **fields})
     except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
         raise ApiError(UNKNOWN, code='outcome_unknown') if name in WRITES else ApiError(
-            'Invalid inspection schedule. / Programa de inspecciones no válido.') from None
+            'Invalid inspection schedule.') from None
 
 
 def command(args):
@@ -221,7 +221,7 @@ for action, tool, operation, model, output, method in SPECS:
         arguments.append((flags, options))
     COMMANDS.append({'command': 'inspection-schedule ' + action, 'tool': tool,
         'grant': 'inspection_schedules.' + operation + '.v1',
-        'description': 'Read or change inspection visits at selected DSP stations. Omit workshop_id for platform inspections. / Consulta o cambia visitas de inspección en estaciones seleccionadas del DSP. Omite workshop_id para inspecciones de plataforma. ' + UNKNOWN,
+        'description': 'Read or change inspection visits at selected DSP stations. Omit workshop_id for platform inspections. ' + UNKNOWN,
         'arguments': arguments, 'groups': [], 'handler': command,
         'defaults': {'inspection_schedule_tool': tool},
         'scope': 'nova:read nova:write' if tool in WRITES else 'nova:read',

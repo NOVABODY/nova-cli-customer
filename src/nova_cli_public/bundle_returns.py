@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from nova_cli_public.errors import ApiError, UsageError
 
 NAME = 'record_bundle_return'
-UNKNOWN = 'The return outcome is unknown. Check the transport task. / El resultado se desconoce. Consulta la tarea de transporte.'
+UNKNOWN = 'The return outcome is unknown. Check the transport task.'
 
 
 class Return(BaseModel):
@@ -39,12 +39,12 @@ def command(args):
         return execute(client_from_args(args), {'task_id': int(args.task_id), 'mileage': args.mileage,
             'photos': json.loads(args.photos), 'confirmed_mileage_floor': args.confirmed_mileage_floor})
     except (ValueError, TypeError) as exc:
-        raise UsageError('Check return evidence. / Comprueba las pruebas de devolución.') from exc
+        raise UsageError('Check return evidence.') from exc
 
 
 COMMANDS = [{'command': 'bundle-return record', 'tool': NAME, 'grant': 'capacity.transport.check_in.v1',
     'scope': 'nova:read nova:write', 'effect': 'remote_write',
-    'description': 'Record a bundle van return. / Registra la devolución de una van de paquete.',
+    'description': 'Record a bundle van return.',
     'arguments': [(['task_id'], {'type': 'int'}), (['--mileage'], {'type': 'int', 'required': True}),
         (['--photos'], {'required': True}), (['--confirmed-mileage-floor'], {'type': 'int'})],
     'groups': [], 'defaults': {}, 'handler': command}]

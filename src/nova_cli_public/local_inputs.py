@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from nova_cli_public.errors import UsageError
 
 MAX_INPUT_BYTES = 100 * 1024 * 1024
-DENIED = 'Use a file in the folder set with --file-root. / Usa un archivo de la carpeta indicada con --file-root.'
+DENIED = 'Use a file in the folder set with --file-root.'
 
 
 def _read(root, value, limit=MAX_INPUT_BYTES):
@@ -55,7 +55,7 @@ def local_inputs(arguments, root, *, tool=None):
                      and not value.startswith('photos/'))) and value is not None and value != []}
     files = selected.get('photo_file')
     if files is not None and (not isinstance(files, list) or len(files) > 12):
-        raise UsageError('Use at most 12 photos. / Usa un máximo de 12 fotos.')
+        raise UsageError('Use at most 12 photos.')
     if not selected:
         yield arguments
         return
@@ -111,10 +111,10 @@ def image_type(data):
             return 'image/heic'
         if data[8:12] in (b'mif1', b'msf1'):
             return 'image/heif'
-    raise UsageError("Use a JPEG, PNG, WebP, HEIC, or HEIF image. / Usa una imagen JPEG, PNG, WebP, HEIC o HEIF.")
+    raise UsageError("Use a JPEG, PNG, WebP, HEIC, or HEIF image.")
 
 
-IMAGE_ERROR = 'Use a regular image file with a matching file type, at most 50 MiB. / Usa un archivo de imagen normal con un tipo coincidente, de un máximo de 50 MiB.'
+IMAGE_ERROR = 'Use a regular image file with a matching file type, at most 50 MiB.'
 IMAGE_LIMIT = 50 * 1024 * 1024
 
 

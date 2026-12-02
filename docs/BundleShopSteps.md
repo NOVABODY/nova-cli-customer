@@ -1,3 +1,4 @@
+
 # Shop steps without payment writes
 
 ## Bought bundle shop steps
@@ -47,35 +48,16 @@ role is unavailable. For 409, read the current state, price and deadline; use
 `browser_url` for payment. Use a smaller evidence file after 413. Check fields,
 file or window after 422. Existing idempotency refusals remain failures.
 
-Consulta primero `list_bought_bundle_vans` y usa `workflow.action` de cada van.
-Abre el `browser_url` de la API para comprar, configurar la recogida inicial o
-cambiar el método de pago. Nova no envía el PDF a la FMC. Envíalo por el canal
-del taller. Registra el envío con `kind=pending`. Para registrar autorización,
-usa `upload_capacity_evidence` con `kind=authorization`, `authorization_number`
-y un archivo. Las fechas deben incluir la zona horaria. La API conserva los
-permisos, los plazos y la aprobación del DSP. No se hace ningún pago con estas
-herramientas. `requested` indica una solicitud nueva; `already_requested`, una
-solicitud existente. Consulta las vans después de cada cambio. Si el resultado
-no se conoce, consulta el registro antes de otro intento.
-
 Browser links must use HTTPS, the configured Nova web origin, and the matching
-`/bundle-offers/{ref}` path. Unsafe links are removed with a bilingual note.
+`/bundle-offers/{ref}` path. Unsafe links are removed with an English note.
 Pickup times must be ISO 8601 strings with a UTC offset. The return date must
 use `YYYY-MM-DD`; timestamps and epoch numbers are not accepted.
-Los enlaces deben usar HTTPS, el origen web configurado de Nova y la ruta del
-paquete. Los enlaces no seguros se quitan con una nota bilingüe. Las horas deben
-ser cadenas ISO 8601 con zona horaria. La fecha de regreso usa `YYYY-MM-DD`.
-
 
 ## Sliding prices and recipient details
 
 Bundle report reads preserve saved sliding-price bands and optional recipient
 VINs exactly as returned by the API. Public links and revoked recipients do not
 receive this disclosure. Payment setup and readiness keep their browser handoff.
-
-Las lecturas de informes conservan los precios por tramos y los VIN que la API
-permite ver al destinatario. Los enlaces públicos y los destinatarios revocados
-no reciben estos datos. El método de pago y la disponibilidad se confirman en el navegador.
 
 ### Configured PM/AMR transport pricing
 

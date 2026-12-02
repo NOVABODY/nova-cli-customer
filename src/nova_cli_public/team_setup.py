@@ -42,37 +42,37 @@ OPERATIONS = dict(zip(MODELS, [
     "slack.channels.update.v1",
 ]))
 DESCRIPTIONS = {
-    "list_team_invitations": "List pending team invitations. The invitee gets the join link by email. / Consulta invitaciones pendientes. La persona invitada recibe el enlace por correo.",
-    "invite_team_member": "Confirm the invitee email and role with the user before inviting. The invitee gets the join link by email. / Confirma el correo y el rol con el usuario antes de invitar. La persona invitada recibe el enlace por correo.",
-    "resend_team_invitation": "Send the invitation again by email. This can renew an expired invitation. / Envía de nuevo la invitación por correo. Puede renovar una invitación vencida.",
-    "revoke_team_invitation": "Revoke an invitation that was not accepted. / Revoca una invitación no aceptada.",
-    "get_slack_status": "Read Roger setup status. / Consulta el estado de configuración de Roger.",
-    "start_slack_setup": "Start Roger setup with write consent. Open authorize_url and select Allow in Slack. It expires within minutes, at most 600 seconds. Refresh or reconnect after expiry. / Inicia Roger con permiso de escritura. Abre authorize_url y selecciona Permitir en Slack. Caduca en minutos, como máximo 600 segundos. Actualiza o vuelve a conectar tras caducar.",
-    "set_roger_intake_channel": "Set the Roger intake channel. Omit to keep it; null or blank clears it. / Configura el canal de entrada de Roger. Omite para conservarlo; null o vacío lo borra.",
+    "list_team_invitations": "List pending team invitations. The invitee gets the join link by email.",
+    "invite_team_member": "Confirm the invitee email and role with the user before inviting. The invitee gets the join link by email.",
+    "resend_team_invitation": "Send the invitation again by email. This can renew an expired invitation.",
+    "revoke_team_invitation": "Revoke an invitation that was not accepted.",
+    "get_slack_status": "Read Roger setup status.",
+    "start_slack_setup": "Start Roger setup with write consent. Open authorize_url and select Allow in Slack. It expires within minutes, at most 600 seconds. Refresh or reconnect after expiry.",
+    "set_roger_intake_channel": "Set the Roger intake channel. Omit to keep it; null or blank clears it.",
 }
 MESSAGES = {
-    400: "Check the role, organization or invitation status. / Comprueba el rol, la organización o el estado.",
-    401: "Sign in again. / Inicia sesión de nuevo.",
-    403: "Access denied. Check role, scope, binding and consent. / Acceso denegado. Comprueba rol, alcance, vínculo y permisos.",
-    404: "Record missing or Slack unavailable. / No existe el registro o Slack no está disponible.",
-    409: "Conflict. Read the current record before another attempt. / Conflicto. Consulta el registro antes de otro intento.",
-    422: "Check invitation, Station and channel fields. / Comprueba los campos de invitación, estación y canal.",
-    429: "Wait before another attempt. / Espera antes de otro intento.",
-    503: "Service unavailable. Check status before another attempt. / Servicio no disponible. Consulta el estado antes de otro intento.",
+    400: "Check the role, organization or invitation status.",
+    401: "Sign in again.",
+    403: "Access denied. Check role, scope, binding and consent.",
+    404: "Record missing or Slack unavailable.",
+    409: "Conflict. Read the current record before another attempt.",
+    422: "Check invitation, Station and channel fields.",
+    429: "Wait before another attempt.",
+    503: "Service unavailable. Check status before another attempt.",
 }
 CODES = {400: "invalid_request", 401: "authentication_required", 403: "forbidden",
          404: "not_found", 409: "conflict", 422: "invalid_arguments",
          429: "rate_limited", 503: "unavailable"}
-UNKNOWN = "Check invitations or Slack status before another attempt. / Consulta las invitaciones o Slack antes de otro intento."
+UNKNOWN = "Check invitations or Slack status before another attempt."
 
 
 def error_message(status, code):
     if code == "outcome_unknown":
         return UNKNOWN
     if code == "slack_setup_reconnect_required":
-        return "Refresh or reconnect to Nova Fora. Then start Slack setup again. / Actualiza o vuelve a conectar con Nova Fora. Después, inicia Slack de nuevo."
+        return "Refresh or reconnect to Nova Fora. Then start Slack setup again."
     if code == "invitation_platform_connection_denied":
-        return "Use the web app to manage platform invitations. / Usa la aplicación web para gestionar invitaciones de plataforma."
+        return "Use the web app to manage platform invitations."
     return MESSAGES.get(status, UNKNOWN)
 
 
@@ -108,7 +108,7 @@ INVITATION_FIELDS = frozenset({
 
 class SetupLinkUnavailable(ValueError):
     def __init__(self):
-        super().__init__("Setup link not available. Retry. / Enlace de configuración no disponible. Reintenta.")
+        super().__init__("Setup link not available. Retry.")
 
 
 def invitation_result(value):
@@ -182,7 +182,7 @@ def run(args):
                        args.setup_tool, {key: getattr(args, key) for key in MODELS[args.setup_tool].model_fields
                                          if hasattr(args, key)})
     except ValidationError:
-        raise UsageError("Check the setup fields. / Comprueba los campos de configuración.") from None
+        raise UsageError("Check the setup fields.") from None
 
 
 COMMANDS = []

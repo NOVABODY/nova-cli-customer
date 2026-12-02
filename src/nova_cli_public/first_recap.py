@@ -72,20 +72,20 @@ def run(args):
         if report and result.dsp_id != int(query.dsp_id.split('-')[-1]):
             raise ValueError('Wrong DSP')
     except (ValueError, TypeError):
-        raise ApiError(UNKNOWN, code='outcome_unknown') if name in WRITES else ApiError('Invalid response. / Respuesta no válida.') from None
+        raise ApiError(UNKNOWN, code='outcome_unknown') if name in WRITES else ApiError('Invalid response.') from None
     return value
 
 
 COMMANDS = [
  {'command': 'inspection-recap report', 'tool': 'get_first_inspection_recap_report', 'grant': 'first_recaps.report.get.v1',
-  'description': 'Read your scoped first platform recap. / Consulta tu resumen de plataforma con el alcance autorizado.',
+  'description': 'Read your scoped first platform recap.',
   'arguments': [(['dsp_id'], {})], 'groups': [], 'handler': run, 'defaults': {'recap_tool': 'get_first_inspection_recap_report'}},
  {'command': 'vendor-referral list', 'tool': 'list_vendor_referrals', 'grant': 'vendor_referrals.list.v1',
-  'description': 'List your vendor referrals. / Lista tus referencias de proveedores.',
+  'description': 'List your vendor referrals.',
   'arguments': [(['--limit'], {'type': 'int', 'default': 50}), (['--offset'], {'type': 'int', 'default': 0}), (['--state'], {'default': ''})],
   'groups': [], 'handler': run, 'defaults': {'recap_tool': 'list_vendor_referrals'}},
  {'command': 'vendor-referral submit', 'tool': 'submit_vendor_referral', 'grant': 'vendor_referrals.submit.v1',
-  'description': 'Refer a vendor with contact consent. This does not scope a vendor or dispatch work. / Recomienda un proveedor con consentimiento de contacto. No asigna proveedores ni envía trabajo.',
+  'description': 'Refer a vendor with contact consent. This does not scope a vendor or dispatch work.',
   'arguments': [(['--' + key.replace('_', '-')], {'required': True}) for key in
    ('shop_name', 'contact_name', 'contact_email', 'service_location', 'reason')] + [
    (['--repair-types'], {'action': 'append', 'required': True}), (['--language'], {'default': 'en', 'choices': ['en', 'es']}),

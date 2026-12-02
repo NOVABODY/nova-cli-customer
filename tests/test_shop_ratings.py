@@ -24,8 +24,8 @@ from nova_cli_public.shop_ratings import MODELS
     ('rate_body_repair', {'body_repair_request_id': 'BRR-7', 'stars': 4, 'tags': ['bad']}),
     ('rate_body_repair', {'body_repair_request_id': 'BRR-7', 'stars': 4, 'tags': ['good_communication'] * 2}),
 ])
-def test_invalid_rating_has_bilingual_error(name, values):
-    with pytest.raises(ValidationError, match=' / '):
+def test_invalid_rating_has_english_error(name, values):
+    with pytest.raises(ValidationError, match='Check the repair, rating and tags'):
         MODELS[name].model_validate(values)
 
 
@@ -111,12 +111,12 @@ def test_cli_and_sdk_send_exact_subject_and_keep_native_receipt(monkeypatch, nam
 
 
 @pytest.mark.parametrize('status', [400, 401, 403, 404, 409, 422, 429, 503])
-def test_rating_errors_are_bounded_bilingual_and_never_retried(status):
+def test_rating_errors_are_bounded_english_and_never_retried(status):
     api = Api(ApiError('PRIVATE', status=status))
     with pytest.raises(ApiError) as error:
         shop_ratings.execute(api, 'rate_work_order', {'work_order_id': '7'})
     assert error.value.status == status and 'PRIVATE' not in str(error.value)
-    assert ' / ' in str(error.value) and len(api.calls) == 1
+    assert ' / ' not in str(error.value) and len(api.calls) == 1
 
 
 @pytest.mark.parametrize('value', [ApiError('PRIVATE'), ApiError('PRIVATE', status=502), {},
@@ -152,5 +152,5 @@ def test_rating_denial_names_required_consent(monkeypatch, capsys, name, action,
     assert cli.main(['vendor-scorecard', action, 'BRR-7' if name == 'rate_body_repair' else 'WO-7', *flags]) == 1
     message = capsys.readouterr().err
     assert shop_ratings.GRANTS[name] in message
-    assert 'Request a new connection' in message and 'Solicita una conexión nueva' in message
+    assert 'Request a new connection' in message and 'Solicita una conexión nueva' not in message
     assert 'PRIVATE' not in message

@@ -49,22 +49,22 @@ def _pdf_bytes(response, max_bytes=PDF_MAX_BYTES, *, image=False):
     media = response.headers.get('Content-Type', '').split(';')[0].strip().lower()
     if (response.status != 200 or (media not in pave_images.MIMES if image else media != 'application/pdf')
             or response.headers.get('Content-Encoding', 'identity').lower() != 'identity'):
-        raise ApiError("Nova did not return an image. / Nova no devolvió una imagen." if image else "Nova did not return a PDF.", status=response.status)
+        raise ApiError("Nova did not return an image." if image else "Nova did not return a PDF.", status=response.status)
     length = response.headers.get('Content-Length')
     if length is not None and (len(length) > 8 or not length.isascii() or not length.isdigit()):
-        raise ApiError("Invalid image length. / Longitud de imagen no válida." if image else "Invalid PDF length.")
+        raise ApiError("Invalid image length." if image else "Invalid PDF length.")
     if length is not None and int(length) > max_bytes:
-        raise ApiError("Image exceeds the byte limit. / La imagen supera el límite de bytes." if image else "PDF exceeds the byte limit.",
+        raise ApiError("Image exceeds the byte limit." if image else "PDF exceeds the byte limit.",
                        code="image_too_large" if image else "document_too_large")
     raw = response.read(max_bytes + 1)
     if len(raw) > max_bytes:
-        raise ApiError("Image exceeds the byte limit. / La imagen supera el límite de bytes." if image else "PDF exceeds the byte limit.",
+        raise ApiError("Image exceeds the byte limit." if image else "PDF exceeds the byte limit.",
                        code="image_too_large" if image else "document_too_large")
     if length is not None and len(raw) != int(length):
-        raise ApiError("Incomplete image transfer. / Transferencia de imagen incompleta." if image else "PDF transfer is too large or incomplete.")
+        raise ApiError("Incomplete image transfer." if image else "PDF transfer is too large or incomplete.")
     if image:
         if pave_images.mime(raw) != media:
-            raise ApiError('Invalid image format. / Formato de imagen no válido.')
+            raise ApiError('Invalid image format.')
     elif not raw.startswith(b'%PDF-') or not raw.rstrip(b'\x00\t\n\f\r ').endswith(b'%%EOF'):
         raise ApiError("Nova did not return a PDF.")
     return raw
@@ -145,14 +145,14 @@ class ApiClient:
         if report_format is not None:
             report_exports.target(method, path, json_body, raw_body, report_format)
             if pdf or archive or image:
-                raise UsageError('Use one document format. / Usa un formato de documento.')
+                raise UsageError('Use one document format.')
         if image:
             if pdf or archive:
-                raise UsageError('Use one document format. / Usa un formato de documento.')
+                raise UsageError('Use one document format.')
             pave_images.target(method, path, query, json_body, raw_body, image_max_bytes)
         if archive:
             if pdf:
-                raise UsageError('Use one document format. / Usa un formato de documento.')
+                raise UsageError('Use one document format.')
             claim_archive.target(method, path, query, json_body, raw_body, archive_max_bytes)
         if pdf:
             _pdf_target(method, path, query, json_body, raw_body, pdf_max_bytes)
@@ -195,7 +195,7 @@ class ApiClient:
                     return Response(resp.status, dict(resp.headers.items()), _pdf_bytes(resp, pdf_max_bytes))
                 raw = resp.read() if max_bytes is None else resp.read(max_bytes + 1)
                 if max_bytes is not None and len(raw) > max_bytes:
-                    raise ApiError("Announcement feed is too large. / El contenido de anuncios es demasiado grande.")
+                    raise ApiError("Announcement feed is too large.")
                 return Response(
                     status=resp.status,
                     headers=dict(resp.headers.items()),
@@ -306,8 +306,7 @@ class ApiClient:
         return delegated.logout(self)
 
     def put_bytes(self, url, data, *, content_type):
-        denied = ('Invalid photo upload URL. Check NOVA_UPLOAD_ORIGINS. / '
-                  'URL de carga de foto no válida. Revisa NOVA_UPLOAD_ORIGINS.')
+        denied = ('Invalid photo upload URL. Check NOVA_UPLOAD_ORIGINS.')
         try:
             target = urllib.parse.urlsplit(url)
             api = urllib.parse.urlsplit(normalize_api_url(self.profile.api))
@@ -356,11 +355,11 @@ class ApiClient:
     def request(self, method, path, *, idempotency_key=None, expected_statuses=None, max_bytes=None, json_body=None, query=None, retry_auth=True, raw_body=None, raw_content_type=None, report_format=None, pdf=False, pdf_max_bytes=PDF_MAX_BYTES, archive=False, archive_max_bytes=claim_archive.MAX_BYTES, image=False, image_max_bytes=claim_archive.MAX_BYTES):
         if image:
             if pdf or archive:
-                raise UsageError('Use one document format. / Usa un formato de documento.')
+                raise UsageError('Use one document format.')
             pave_images.target(method, path, query, json_body, raw_body, image_max_bytes)
         if archive:
             if pdf:
-                raise UsageError('Use one document format. / Usa un formato de documento.')
+                raise UsageError('Use one document format.')
             claim_archive.target(method, path, query, json_body, raw_body, archive_max_bytes)
         if pdf:
             _pdf_target(method, path, query, json_body, raw_body, pdf_max_bytes)
@@ -369,7 +368,7 @@ class ApiClient:
             try:
                 idempotency_key = str(uuid.UUID(idempotency_key))
             except (ValueError, TypeError, AttributeError):
-                raise UsageError('Use a UUID idempotency key. / Usa una clave de idempotencia UUID.') from None
+                raise UsageError('Use a UUID idempotency key.') from None
         if report_format is not None:
             report_exports.target(method, path, json_body, raw_body, report_format)
         mutation = admitted_write(method, path)
@@ -388,7 +387,7 @@ class ApiClient:
                 headers={"Authorization": f"Bearer {self.access_token}", **({"Idempotency-Key": idempotency_key} if idempotency_key else {})}, report_format=report_format, pdf=pdf, pdf_max_bytes=pdf_max_bytes, archive=archive, archive_max_bytes=archive_max_bytes, image=image, image_max_bytes=image_max_bytes,
             )
             if expected_statuses is not None and response.status not in expected_statuses:
-                raise ApiError('Unexpected response status. / Estado de respuesta inesperado.', status=response.status, code='outcome_unknown')
+                raise ApiError('Unexpected response status.', status=response.status, code='outcome_unknown')
             return response.body
         except ApiError as exc:
             if mutation and (exc.status is None or exc.status >= 500 or 300 <= exc.status < 400):

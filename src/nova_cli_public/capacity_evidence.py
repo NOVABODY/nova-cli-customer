@@ -13,7 +13,7 @@ MAX_BASE64_LENGTH = ((MAX_FILE_BYTES + 2) // 3) * 4
 MAX_REQUEST_BODY_BYTES = MAX_BASE64_LENGTH + 256 * 1024 + 40
 
 BASE = '/defect-bundle-offers/staff/evidence'
-UNKNOWN = 'The outcome is unknown. Read the evidence before another attempt. / El resultado no se conoce. Consulta la evidencia antes de otro intento.'
+UNKNOWN = 'The outcome is unknown. Read the evidence before another attempt.'
 
 
 class Query(BaseModel):
@@ -36,7 +36,7 @@ class Review(File):
     @model_validator(mode='after')
     def rejection_note(self):
         if self.decision == 'rejected' and not self.note.strip():
-            raise ValueError('Enter a note to reject the evidence. / Escribe una nota para rechazar la evidencia.')
+            raise ValueError('Enter a note to reject the evidence.')
         return self
 
 
@@ -49,9 +49,9 @@ class Attachment(Query):
         try:
             content = base64.b64decode(self.content_base64, validate=True)
         except (binascii.Error, ValueError):
-            raise ValueError('Invalid file. / Archivo no válido.') from None
+            raise ValueError('Invalid file.') from None
         if not content or len(content) > MAX_FILE_BYTES:
-            raise ValueError('Invalid file size. / Tamaño de archivo no válido.')
+            raise ValueError('Invalid file size.')
         return self
 
 
@@ -69,21 +69,21 @@ class Upload(Query):
     @model_validator(mode='after')
     def valid_upload(self):
         if self.kind == 'decline' and (not self.lines or any(number < 1 for number in self.lines)):
-            raise ValueError('Select defects. / Selecciona defectos.')
+            raise ValueError('Select defects.')
         if self.reuse_evidence_id is not None:
             if self.kind != 'decline' or self.content_type is not None or self.content_base64 is not None or self.attachments:
-                raise ValueError('Reuse decline proof without new files. / Reutiliza evidencia de rechazo sin archivos nuevos.')
+                raise ValueError('Reuse decline proof without new files.')
         else:
             Attachment.model_validate({'content_type': self.content_type, 'content_base64': self.content_base64})
             if self.attachments and self.kind != 'decline':
-                raise ValueError('Only decline proof supports multiple files. / Solo la evidencia de rechazo admite varios archivos.')
+                raise ValueError('Only decline proof supports multiple files.')
         if self.content_base64 is not None:
             files = [self.content_base64, *(item.content_base64 for item in self.attachments)]
             total = sum(len(base64.b64decode(item, validate=True)) for item in files)
             if total > MAX_FILE_BYTES:
-                raise ValueError('The combined files exceed 50 MiB. / Los archivos juntos superan 50 MiB.')
+                raise ValueError('The combined files exceed 50 MiB.')
         if self.kind == 'authorization' and not self.authorization_number.strip():
-            raise ValueError('Enter the FMC authorization number. / Escribe el número de autorización de la FMC.')
+            raise ValueError('Enter the FMC authorization number.')
         return self
 
 
@@ -143,7 +143,7 @@ def execute(client, name, arguments):
                 else:
                     valid = valid and type(value.get('reviewed_line')) is int and value.get('reviewed_line') == query.line and value.get('decision') == query.decision
         if not valid:
-            raise ApiError('Invalid evidence response. / Respuesta de evidencia no válida.')
+            raise ApiError('Invalid evidence response.')
         json.dumps(value, allow_nan=False)
         if isinstance(query, Upload):
             from .bundle_shop_steps import refresh
@@ -167,10 +167,10 @@ def command(args):
             try:
                 arguments['attachments'] = json.loads(arguments['attachments'])
             except (ValueError, TypeError):
-                raise UsageError('Use a JSON array of files. / Usa una lista JSON de archivos.') from None
+                raise UsageError('Use a JSON array of files.') from None
         return execute(client_from_args(args), name, arguments)
     except ValidationError as exc:
-        raise UsageError('Check evidence arguments. / Comprueba los argumentos de evidencia.') from exc
+        raise UsageError('Check evidence arguments.') from exc
 
 
 
@@ -190,6 +190,6 @@ for action, name, operation in [('list', 'list_capacity_evidence', 'list'), ('ge
         arguments.append((['--' + key.replace('_', '-')], options))
     COMMANDS.append({'command': 'capacity-evidence ' + action, 'tool': name,
         'grant': operation if operation.startswith('capacity.') else 'capacity.evidence.' + operation + '.v1',
-        'description': ('Preview removal and show its notice. Remove only after explicit confirmation using the preview revision and notice version. Do not repeat unknown writes. / Muestra la vista previa y el aviso. Retira solo tras confirmación explícita con la revisión y versión del aviso. No repitas escrituras desconocidas.' if isinstance(MODELS[name], type) and issubclass(MODELS[name], RemovalPreview) else 'Upload a file with kind=authorization and authorization_number to record FMC authorization; kind=pending records submission. Nova does not send it to the FMC. / Carga un archivo con kind=authorization y authorization_number para registrar autorización FMC; kind=pending registra el envío. Nova no lo envía a la FMC.' if name == 'upload_capacity_evidence' else 'Read or review FMC evidence. / Consulta o revisa la evidencia de la FMC.'),
+        'description': ('Preview removal and show its notice. Remove only after explicit confirmation using the preview revision and notice version. Do not repeat unknown writes.' if isinstance(MODELS[name], type) and issubclass(MODELS[name], RemovalPreview) else 'Upload a file with kind=authorization and authorization_number to record FMC authorization; kind=pending records submission. Nova does not send it to the FMC.' if name == 'upload_capacity_evidence' else 'Read or review FMC evidence.'),
         'arguments': arguments, 'groups': [], 'handler': command, 'defaults': {'evidence_tool': name},
         **({'scope': 'nova:read nova:write', 'effect': 'remote_write'} if name in WRITES else {})})

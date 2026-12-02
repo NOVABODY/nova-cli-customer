@@ -8,7 +8,7 @@ from nova_cli_public.shop_defects import command as shop_command
 WRITE_COMMANDS = [
     {
         "command": "defect set-category", "tool": "set_defect_category",
-        "description": "Change a defect repair category. Site admin only. / Cambia la categoría de reparación de un defecto. Solo administrador del sitio.",
+        "description": "Change a defect repair category. Site admin only.",
         "grant": "defects.category.update.v1", "scope": "nova:read nova:write", "effect": "remote_write",
         "arguments": [(["defect_id"], {}), (["--repair-group"], {"required": True,
             "choices": ["AMR", "CMR", "CNMR", "Body", "PM", "Tires", "Detailing", "Netradyne"]}),
@@ -109,7 +109,7 @@ WRITE_COMMANDS = [
         "effect": "remote_write",
         "arguments": [
             (["wo_id"], {}),
-            (["--proposed-workshop-id"], {"type": "positive_id", "help": "Provisional intake workshop; scheduling commits it. / Taller provisional; se asigna al programar."}),
+            (["--proposed-workshop-id"], {"type": "positive_id", "help": "Provisional intake workshop; scheduling commits it."}),
             (["--team-id"], {"type": "positive_id"}),
             (["--clear-team"], {"default": False, "action": "store_true"}),
             (["--technician-id"], {"type": "positive_id"}),
@@ -130,14 +130,14 @@ WRITE_COMMANDS = [
         "effect": "remote_write",
         "arguments": [
             (["wo_id"], {}),
-            (["--vendor-workshop-id"], {"type": "positive_id", "help": "Assign unassigned intake at scheduling. / Asigna el taller al programar la entrada sin asignar."}),
+            (["--vendor-workshop-id"], {"type": "positive_id", "help": "Assign unassigned intake at scheduling."}),
             (["--scheduled-at"], {"help": "ISO 8601 time with explicit UTC offset."}),
             (
                 ["--include-defect-id"],
                 {
                     "type": "int",
                     "action": "append",
-                    "help": "Add a defect to the visit. Repeat for each numeric defect ID. / Añade un defecto a la visita. Repite para cada ID numérico.",
+                    "help": "Add a defect to the visit. Repeat for each numeric defect ID.",
                 },
             ),
             (
@@ -145,7 +145,7 @@ WRITE_COMMANDS = [
                 {
                     "type": "int",
                     "action": "append",
-                    "help": "Remove a defect from the visit. Repeat for each numeric defect ID. / Elimina un defecto de la visita. Repite para cada ID numérico.",
+                    "help": "Remove a defect from the visit. Repeat for each numeric defect ID.",
                 },
             ),
             (["--repair-bucket"], {"choices": ["overnight", "shop", "sidelined"]}),
@@ -355,7 +355,7 @@ WRITE_COMMANDS = [
         "arguments": [
             (["vehicle_id"], {}),
             (["--photo-file"], {"action": "append", "default": [],
-                "help": "Upload a photo file. / Carga un archivo de foto."}),
+                "help": "Upload a photo file."}),
             (["--mileage"], {"type": "int"}),
             (["--vendor-workshop-id"], {"required": True}),
             (
@@ -382,7 +382,7 @@ WRITE_COMMANDS = [
         "arguments": [
             (["vehicle_id"], {}),
             (["--photo-file"], {"action": "append", "default": [],
-                "help": "Upload a photo file. / Carga un archivo de foto."}),
+                "help": "Upload a photo file."}),
             (["--mileage"], {"required": True, "type": "int"}),
             (
                 ["--field"],

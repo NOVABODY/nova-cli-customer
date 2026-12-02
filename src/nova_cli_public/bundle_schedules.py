@@ -8,7 +8,7 @@ from nova_cli_public.errors import ApiError
 
 READ = 'list_bundle_schedules'
 WRITE = 'decide_bundle_schedule'
-UNKNOWN = 'The outcome is unknown. Read the schedule before trying again. / El resultado no se conoce. Consulta el horario antes de intentar de nuevo.'
+UNKNOWN = 'The outcome is unknown. Read the schedule before trying again.'
 
 
 class Query(BaseModel):
@@ -69,7 +69,7 @@ def execute(client, name, arguments):
             raise ValueError('Decision not confirmed')
     except (ValueError, TypeError):
         raise ApiError(UNKNOWN, code='outcome_unknown') if name == WRITE else ApiError(
-            'Invalid schedule response. / Respuesta de horario no válida.') from None
+            'Invalid schedule response.') from None
     return value
 
 
@@ -82,10 +82,10 @@ def command(args):
 
 COMMANDS = [
     {'command': 'bundle-schedules list', 'tool': READ, 'grant': 'capacity.schedules.list.v1',
-     'description': 'List pickup and return schedules for your DSP. / Consulta los horarios de recogida y devolución de tu DSP.',
+     'description': 'List pickup and return schedules for your DSP.',
      'arguments': [], 'groups': [], 'handler': command, 'defaults': {'bundle_schedule_tool': READ}},
     {'command': 'bundle-schedules decide', 'tool': WRITE, 'grant': 'capacity.schedules.decide.v1',
-     'description': 'Approve or decline the exact pickup and return schedule. Show the visit label or number and send its exact proposal version. For an AMR follow-up, approval confirms the dates. The shop is charged at pickup. For other visits, the saved fee terms apply. / Aprueba o rechaza el horario exacto de recogida y devolución. Muestra la etiqueta o el número de visita y envía la versión exacta de su propuesta. En una visita de seguimiento AMR, la aprobación confirma las fechas. El cargo al taller se realiza en la recogida. Para otras visitas, se aplican los términos del cargo guardados.',
+     'description': 'Approve or decline the exact pickup and return schedule. Show the visit label or number and send its exact proposal version. For an AMR follow-up, approval confirms the dates. The shop is charged at pickup. For other visits, the saved fee terms apply.',
      'arguments': [(['ref'], {}), (['unit'], {'type': 'int'}), (['--version'], {'required': True}),
                    (['--decision'], {'choices': ['approved', 'declined'], 'required': True})],
      'groups': [], 'handler': command, 'defaults': {'bundle_schedule_tool': WRITE},

@@ -13,16 +13,16 @@ from nova_cli_public.legacy_reads import client_from_args
 
 def download(args, kind):
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', args.request_ref):
-        raise UsageError("Use an order reference. / Use una referencia de orden.")
+        raise UsageError("Use an order reference.")
     quote = getattr(args, 'quote', None)
     if quote is not None and not re.fullmatch(r'(?:BRQ-)?[0-9]+', quote):
-        raise UsageError("Use a numeric or BRQ quote ID. / Use un ID de cotización numérico o BRQ.")
+        raise UsageError("Use a numeric or BRQ quote ID.")
     lang = getattr(args, 'lang', 'en')
     if kind == 'documentation' and lang not in ('en', 'es'):
-        raise UsageError('Use en or es. / Usa en o es.')
+        raise UsageError('Use en or es.')
     destination = Path(args.out).expanduser().absolute()
     if os.path.lexists(destination):
-        raise UsageError("The output file exists. / El archivo de salida ya existe.")
+        raise UsageError("The output file exists.")
     data = client_from_args(args).request('GET', f'/body-repair/requests/{args.request_ref}/{kind}',
         query={'lang': lang} if kind == 'documentation' else {'quote': quote} if quote is not None else None,
         **({'archive': True} if kind == 'documentation' else {'pdf': True}))
@@ -39,8 +39,7 @@ def publish(data, destination, media):
         finally:
             os.unlink(temporary)
     except OSError:
-        raise UsageError('Cannot save the document. Check the output folder. / '
-                         'No se puede guardar el documento. Revisa la carpeta de salida.') from None
+        raise UsageError('Cannot save the document. Check the output folder.') from None
     return {'ok': True, 'out': str(destination), 'content_type': media, 'size_bytes': len(data)}
 
 

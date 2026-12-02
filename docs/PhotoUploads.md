@@ -1,3 +1,4 @@
+
 # Photo uploads
 
 Requires the coordinated API release; do not release this client ahead of it.
@@ -72,17 +73,6 @@ the same defect in the app to check the attachment. A storage key alone does
 not mean that the photo is attached. Read the record before another attempt
 if the outcome is unknown.
 
-## Español
-
-Carga fotos de custodia con `vehicle_checkout` y el ID del van. Usa un máximo
-de 12 fotos. Repite `--photo-file` para cargar archivos locales. Los argumentos
-`--odometer-photo-path` y `--work-photo-path` aceptan archivos o claves de Nova.
-Para un defecto nuevo, usa el ID devuelto y `--kind defect --commit`.
-La custodia requiere una conexión de usuario. Una foto no sustituye una
-inspección enviada obligatoria. Solicita permiso nuevo para las operaciones
-indicadas. Revisa el millaje antes de confirmar el mínimo. No repitas una
-operación con resultado desconocido.
-
 ## Customer stdio MCP
 
 Use the existing `upload_photo`, `check_out_vehicle`, `check_in_vehicle` and
@@ -91,16 +81,3 @@ file arguments require the operator's `--file-root`. Inputs are snapshotted
 inside that folder without following symbolic links. Storage keys do not need
 a file root. This package has no machine credential mode and no base64 upload
 tool; it retains the existing local-file workflow.
-
-En MCP, la lista `photo_file` y los archivos de fotos de finalización requieren
-la carpeta indicada con `--file-root`. Las claves guardadas no requieren esa
-carpeta. Este paquete conserva la carga de archivos locales.
-
-En producción y staging, cada perfil de API de Nova permite su propio depósito
-de fotos sin configurar `NOVA_UPLOAD_ORIGINS`. Para una instalación diferente,
-configura los orígenes exactos autorizados por su operador. Para adjuntar una
-foto a un defecto existente, usa su ID con `--kind defect --commit` y los
-permisos `uploads.presign.v1` y `defects.photos.create.v1`. Comprueba que el
-resultado tenga `committed: true` y consulta las fotos del defecto. No crees
-el defecto de nuevo. Si el resultado es desconocido, consulta el registro antes
-de otro intento.

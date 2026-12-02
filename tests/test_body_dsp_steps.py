@@ -50,7 +50,7 @@ def test_decision_error_retains_contract_and_does_not_retry(status, code):
         assert caught.value is failure
     else:
         assert caught.value.code == code
-        assert '/' in str(caught.value)
+        assert ' / ' not in str(caught.value)
 
 
 def test_select_quote_preserves_all_optional_booking_fields():
@@ -70,4 +70,4 @@ def test_missing_operation_consent_requires_new_connection():
     with pytest.raises(ApiError) as caught:
         body_intake.execute(api, 'accept_body_repair_pickup', {'request_ref': 'BRR-7', 'expected_version': 7})
     assert caught.value.code == 'connection_requires_consent'
-    assert 'conexión nueva' in str(caught.value) and api.request.call_count == 1
+    assert 'new connection' in str(caught.value) and api.request.call_count == 1
