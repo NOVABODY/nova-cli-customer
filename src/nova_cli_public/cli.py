@@ -17,6 +17,7 @@ from nova_cli_public.events import cursor_reset_detail
 from nova_cli_public.locking import profile_lock
 from nova_cli_public.output import emit, safe_text
 from nova_cli_public.reads import register_commands
+from nova_cli_public.result_guidance import RESULT_GUIDANCE
 from nova_cli_public.tokens import KeyringTokenStore
 
 
@@ -40,6 +41,7 @@ def globals_for(parser, *, child=False):
 
 def build_parser():
     parser = argparse.ArgumentParser(
+        epilog=RESULT_GUIDANCE,
         prog="nova", description="Nova Fora customer CLI. Use browser sign-in and permitted customer workflows."
     )
     parser.add_argument("--version", action="version", version=f"nova-cli {__version__}")
