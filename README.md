@@ -993,3 +993,7 @@ for an explicit retry. A receipt contains `ok` and `duplicate`. Customer delegat
 access requires `nova:read nova:write` and `bug_reports.create.v1` consent; reconnect
 to add this operation to an existing connection. Updated packages, API admission
 and client registration must be released together.
+
+## License
+
+Released under the [MIT License](https://github.com/NOVABODY/nova-cli-customer/blob/main/LICENSE).
