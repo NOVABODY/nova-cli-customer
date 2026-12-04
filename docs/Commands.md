@@ -556,5 +556,7 @@ at the end of the defect list with the removal actor and time. Nova Fora staff
 reserve the right to review the van after repairs to confirm that the defect
 was left as-is. Read the bundle after an unknown outcome before another attempt.
 
-`capacity-evidence removal-preview --ref REF --unit N --number N`.
-`capacity-evidence remove-defect`. No requiere un archivo de la FMC. Retira
+| `nova actions list` | `list_actions` | remote_read | `nova:read` |
+| `nova actions get` | `get_action` | remote_read | `nova:read` |
+| `nova actions events` | `list_action_events` | remote_read | `nova:read` |
+| `nova actions webhooks` | `list_action_webhooks` | remote_read | `nova:read` |
