@@ -986,6 +986,11 @@ each report. Include only data you can share with Nova support. The
 in `photos`. Each photo is limited to 4,000,000 characters; the total is limited
 to 6,000,000. CLI files can be PNG, JPEG, or WebP.
 
+To suggest an improvement instead of reporting a problem, add `--kind request`
+(MCP: `"kind": "request"`). It uses the same intake, operation and consent, and
+the team sees it labelled as a request, not a bug. Without `kind`, the report is
+a bug.
+
 The API uses the same enabled intake, storage, and optional Slack and sheet copies
 as the in-app reporter. Keep the report ID after an unknown outcome. Do not send
 a new report or automatically repeat the write. Reuse the same ID and content
