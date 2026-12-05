@@ -30,6 +30,7 @@ class Api:
 @pytest.mark.parametrize('changes', [
     {'note': '  '}, {'report_id': 'bad-id'}, {'photos': ['x'] * 4},
     {'photos': ['x' * 3_000_001] * 2}, {'photos': ['x' * 4_000_001]}, {'reporter': 'Forged'},
+    {'kind': 'incident'},
 ])
 def test_invalid_report_does_not_send(changes):
     client = Api()
@@ -84,6 +85,31 @@ def test_customer_cli_mcp_and_capabilities_use_one_contract(monkeypatch):
     assert capability['required_operation'] == 'bug_reports.create.v1'
     assert admitted_write('POST', '/bug-reports')
     assert capability['required_scope'] == 'nova:read nova:write'
+
+
+def test_a_suggestion_reaches_the_api_as_a_request_from_cli_and_mcp(monkeypatch):
+    import asyncio
+
+    from mcp.shared.memory import create_connected_server_and_client_session
+
+    from nova_cli_public import cli, legacy_reads
+    from nova_cli_public.mcp import create_server
+    from nova_cli_public.reads import CustomerReadService
+
+    api = Api()
+    monkeypatch.setattr(legacy_reads, 'client_from_args', lambda args: api)
+    parsed = cli.build_parser().parse_args(['bug-report', 'submit', '--note', 'Filter repairs by station.',
+        '--report-id', REPORT_ID, '--kind', 'request'])
+    assert parsed.handler(parsed) == RECEIPT
+    async def check():
+        async with create_connected_server_and_client_session(create_server(CustomerReadService(api))) as sdk:
+            result = await sdk.call_tool('report_bug', {**ARGS, 'kind': 'request'})
+            assert not result.isError
+    asyncio.run(check())
+    assert [call[2]['json_body']['kind'] for call in api.calls] == ['request', 'request']
+    # Without a kind it stays a problem report, as every existing caller expects.
+    execute(api, ARGS)
+    assert api.calls[-1][2]['json_body']['kind'] == 'bug'
 
 
 def test_cli_photo_files_are_encoded_and_bounded(tmp_path):
