@@ -405,6 +405,16 @@ all routing fields. Request the exact `defect_reviews.queue.list.v1`,
 `defect_reviews.list.v1`, `defect_reviews.approve.v1`, or
 `defect_reviews.reject.v1` operations at sign-in. Decisions require write scope.
 
+When a van was repaired outside Nova Fora, run `nova defect-review
+outside-check FD-1` first. It names what still holds the defect (a shop repair,
+outside vendor or body repair) and `can_release`. Then run `nova defect-review
+complete-externally FD-1 --note "Fixed by another shop"`. Add
+`--release-repair` only when `can_release` is true and the user agreed: it takes
+only this defect off its own repair, and the shop is told and sees the note.
+Shared repairs, vendor requests and body repairs need Nova Fora support. These
+use `defect_reviews.external_completion.get.v1` and
+`defect_reviews.complete_externally.v1`.
+
 Use `nova vehicle decode-vin 1FTBR1C80MKA12345` to read VIN data. Use
 `nova vehicle update VAN-1 --data '{"plate":"NEW123"}'` to change van data.
 The MCP tools are `decode_vehicle_vin` and `update_vehicle`; the update tool
