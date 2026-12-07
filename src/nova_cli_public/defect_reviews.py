@@ -4,6 +4,7 @@ from typing import Annotated
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from nova_cli_public import legacy_reads
+from nova_cli_public.errors import ApiError
 
 
 def positive_reference(value):
@@ -44,11 +45,23 @@ class Decision(History):
     reject_reason_code: str | None = Field(default=None, max_length=40)
 
 
+class OutsideRepair(History):
+    note: str = Field(min_length=1, max_length=500, description="Who repaired it and how. The shop sees it when --release-repair cancels its repair.")
+    release_repair: bool = Field(default=False, description=(
+        "Also take only this defect off its own open repair; the shop is told the repair is canceled. "
+        "Use only when outside-check shows can_release true and the user agreed."))
+
+
+ACTIVE_WORK = ("{message} Run nova defect-review outside-check {defect_id}. If can_release is true and the user agrees, "
+               "repeat with --release-repair. Otherwise a shared repair, vendor request or body repair needs Nova Fora support.")
+
 MODELS = {
     "list_defect_review_queue": Queue,
     "list_defect_reviews": History,
     "approve_defect_review": Decision,
     "reject_defect_review": Decision,
+    "check_external_completion": History,
+    "complete_defect_externally": OutsideRepair,
 }
 
 
@@ -60,9 +73,23 @@ def run(args):
     client = legacy_reads.client_from_args(args)
     if args.review_tool == "list_defect_review_queue":
         return client.request("GET", "/defect-reviews/queue", query=values)
-    path = "/defect-reviews/defect/" + values.pop("defect_id")
+    defect_id = values.pop("defect_id")
+    path = "/defect-reviews/defect/" + defect_id
     if args.review_tool == "list_defect_reviews":
         return client.request("GET", path)
+    if args.review_tool == "check_external_completion":
+        return client.request("GET", path + "/external-completion")
+    if args.review_tool == "complete_defect_externally":
+        if not values["release_repair"]:
+            values.pop("release_repair")
+        try:
+            return client.request("POST", path + "/complete-externally", json_body=values)
+        except ApiError as exc:
+            if exc.code != "defect_external_active_work":
+                raise
+            message = exc.detail if isinstance(exc.detail, str) else ""
+            raise ApiError(ACTIVE_WORK.format(message=message, defect_id=defect_id).strip(), status=exc.status,
+                code=exc.code, detail=exc.detail, request_id=exc.request_id) from exc
     return client.request("POST", path + "/" + args.review_action, json_body=values)
 
 
@@ -72,24 +99,29 @@ for action, tool, grant, model in [
     ("history", "list_defect_reviews", "list", History),
     ("approve", "approve_defect_review", "approve", Decision),
     ("reject", "reject_defect_review", "reject", Decision),
+    ("outside-check", "check_external_completion", "external_completion.get", History),
+    ("complete-externally", "complete_defect_externally", "complete_externally", OutsideRepair),
 ]:
     arguments = []
     for name, field in model.model_fields.items():
         options = {"help": field.description} if field.description else {}
         if name in ("limit", "offset", "vendor_workshop_id", "external_vendor_id", "dsp_contact_user_id"):
             options["type"] = "int"
-        if name in ("rush_acknowledged", "is_rush", "is_critical", "override_eligibility", "accept_dsp_responsibility", "accept_out_of_fmc_cost"):
+        if name in ("rush_acknowledged", "is_rush", "is_critical", "override_eligibility", "accept_dsp_responsibility", "accept_out_of_fmc_cost", "release_repair"):
             options["action"] = "BooleanOptionalAction"
         if name == "additional_defect_ids":
             options["action"] = "append"
         if not field.is_required():
             options["default"] = field.default
-        arguments.append(([name if field.is_required() else "--" + name.replace("_", "-")], options))
+        if name == "note":
+            options["required"] = True
+        positional = field.is_required() and name != "note"
+        arguments.append(([name if positional else "--" + name.replace("_", "-")], options))
     COMMANDS.append({
         "command": "defect-review " + action, "tool": tool,
         "grant": "defect_reviews." + grant + ".v1", "arguments": arguments,
         "groups": [], "handler": run,
         "defaults": {"review_tool": tool, "review_action": action},
         **({"scope": "nova:read nova:write", "effect": "remote_write"}
-           if action in ("approve", "reject") else {}),
+           if action in ("approve", "reject", "complete-externally") else {}),
     })
