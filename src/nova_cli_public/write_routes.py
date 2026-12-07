@@ -93,6 +93,7 @@ WRITE_ROUTES = {
     ("PATCH", r"/vehicles/(?:VAN-)?[0-9]{1,14}"): "vehicles.update.v1",
     ("POST", r"/defect-reviews/defect/(?:FD-)?[0-9]{1,14}/approve"): "defect_reviews.approve.v1",
     ("POST", r"/defect-reviews/defect/(?:FD-)?[0-9]{1,14}/reject"): "defect_reviews.reject.v1",
+    ("POST", r"/defect-reviews/defect/(?:FD-)?[0-9]{1,14}/complete-externally"): "defect_reviews.complete_externally.v1",
     ("POST", r"/defects"): "defects.create.v1",
     ("POST", r"/vehicles/bulk-upsert"): "vehicles.fleet_import.apply.v1",
     ("POST", r"/work-orders/manual"): "work_orders.create.v1",

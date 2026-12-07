@@ -177,6 +177,8 @@ client support; the server checks current account access.
 | `nova defect-review history` | `list_defect_reviews` | remote_read | `nova:read` |
 | `nova defect-review approve` | `approve_defect_review` | remote_write | `nova:read nova:write` |
 | `nova defect-review reject` | `reject_defect_review` | remote_write | `nova:read nova:write` |
+| `nova defect-review outside-check` | `check_external_completion` | remote_read | `nova:read` |
+| `nova defect-review complete-externally` | `complete_defect_externally` | remote_write | `nova:read nova:write` |
 | `nova repair-request list` | `list_repair_requests` | remote_read | `nova:read` |
 | `nova repair-request get` | `get_repair_request` | remote_read | `nova:read` |
 | `nova repair-request external-vendor-options` | `list_repair_request_external_vendor_options` | remote_read | `nova:read` |
