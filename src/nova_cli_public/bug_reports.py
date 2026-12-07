@@ -8,7 +8,8 @@ from nova_cli_public.errors import ApiError
 
 NAME = 'report_bug'
 OPERATION = 'bug_reports.create.v1'
-DESCRIPTION = ('Report a problem. Include only data you can share with Nova support. '
+DESCRIPTION = ('Report a problem, or set kind to "request" to suggest an improvement. '
+    'Include only data you can share with Nova support. '
     'Use the same report ID and content to retry.')
 UNKNOWN = ('The report outcome is unknown. Keep the report ID. Do not send a new report.')
 
@@ -17,6 +18,9 @@ class Report(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     note: str = Field(min_length=3, max_length=2000)
     report_id: str
+    # `request` files a suggestion through the same intake, labelled as a
+    # request rather than a bug. Same operation and consent as a bug report.
+    kind: Literal['bug', 'request'] = 'bug'
     path: str | None = Field(default=None, max_length=200)
     view_id: str | None = Field(default=None, max_length=100)
     view_label: str | None = Field(default=None, max_length=100)
@@ -76,7 +80,8 @@ def run(args):
 
 COMMANDS = [{'command': 'bug-report submit', 'tool': NAME, 'grant': OPERATION,
     'description': DESCRIPTION, 'scope': 'nova:read nova:write', 'effect': 'remote_write',
-    'arguments': [(['--note'], {'required': True}), (['--report-id'], {'required': True})]
+    'arguments': [(['--note'], {'required': True}), (['--report-id'], {'required': True}),
+            (['--kind'], {'choices': ['bug', 'request']})]
         + [(['--' + key.replace('_', '-')], {}) for key in
             ('path', 'view_id', 'view_label', 'display_mode', 'viewport')]
         + [(['--photo-file'], {'action': 'append', 'default': []})]
