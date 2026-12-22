@@ -43,3 +43,16 @@ def test_cli_and_stdio_return_personal_signature_handoff(monkeypatch):
 def test_invalid_status_never_looks_accepted(value):
     with pytest.raises(ApiError):
         CustomerReadService(Api(value)).run('get_vendor_agreement_status', {})
+
+
+@pytest.mark.parametrize('url', ['javascript:alert(1)', 'http://app.example.test/', '//app.example.test/',
+    'https://user:pass@app.example.test/', 'https://app.example.test/\n'])
+def test_agreement_link_must_be_a_plain_https_url(url):
+    value = {'required': True, 'version_label': '2026-10', 'review_url': url}
+    with pytest.raises(ApiError):
+        CustomerReadService(Api(value)).run('get_vendor_agreement_status', {})
+
+
+def test_agreement_without_a_link_is_still_reported():
+    value = {'required': False, 'version_label': None, 'review_url': None}
+    assert CustomerReadService(Api(value)).run('get_vendor_agreement_status', {}) == value

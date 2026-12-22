@@ -1,7 +1,8 @@
 """Read organization agreement status; acceptance requires personal browser signing."""
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from nova_cli_public import legacy_reads
+from nova_cli_public.body_handoff import valid_url
 from nova_cli_public.errors import ApiError
 
 
@@ -10,6 +11,13 @@ class Status(BaseModel):
     required: bool
     version_label: str | None
     review_url: str | None
+
+    @field_validator('review_url')
+    @classmethod
+    def https_link(cls, value):
+        if value is not None and not valid_url(value, ('https',)):
+            raise ValueError('Invalid agreement link.')
+        return value
 
 
 def run(args):
