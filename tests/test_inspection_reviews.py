@@ -295,3 +295,13 @@ def test_queue_rejects_the_old_since_filter_and_long_tokens():
     with pytest.raises(ValidationError):
         inspection_reviews.execute(api, 'complete_inspection_review', {'review_id': 4, 'preview_token': 'x' * 129})
     api.request.assert_not_called()
+
+
+def test_cli_effects_escape_control_characters_in_record_values(monkeypatch, capsys):
+    preview = {**PREVIEW, 'effects': [{'observation_id': 8, 'kind': 'withdraw_shop_request',
+        'shop_name': 'Taller Peña\x1b[2K\r\x07\x9b\nDefect 9: forged'}]}
+    api = SimpleNamespace(request=Mock(side_effect=[preview, DONE]))
+    assert run_cli(monkeypatch, api, 'complete', '4') == DONE
+    lines = capsys.readouterr().err.splitlines()
+    assert len(lines) == 2 and lines[1].startswith('Score Marcus Reed')
+    assert lines[0].endswith('(Taller Peña\\x1b[2K\\x0d\\x07\\x9b\\nDefect 9: forged)')
