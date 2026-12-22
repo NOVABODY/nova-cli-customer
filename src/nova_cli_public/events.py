@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import stat
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -31,10 +32,26 @@ class EventInboxError(UsageError):
     """Fixed local inbox instructions safe to return through MCP."""
 
 
+def _check_folder(folder: Path) -> None:
+    """SQLite keeps side files beside the inbox, so other users must not control its folder."""
+    getuid = getattr(os, "getuid", None)
+    if getuid is None:
+        return
+    info = folder.stat()
+    # Root can already read and change every local file. Group-writable folders stay
+    # allowed because some systems create a user's own folders that way.
+    if info.st_uid not in (0, getuid()) or info.st_mode & stat.S_IWOTH:
+        raise EventInboxError(
+            "The event inbox folder belongs to another user or is writable by everyone. "
+            "Initialize a new event inbox in a private folder."
+        )
+
+
 class EventInbox:
     def __init__(self, path: Path, identity: str) -> None:
         self.path = path.expanduser()
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        _check_folder(self.path.parent)
         flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
         fd = os.open(self.path, flags, 0o600)
         os.fchmod(fd, 0o600)

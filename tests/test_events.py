@@ -1,6 +1,7 @@
 """Durable customer event delivery, connection isolation, and bounded tool calls."""
 
 import json
+import os
 import sqlite3
 
 import pytest
@@ -95,6 +96,45 @@ def test_accept_replay_ack_and_reset_are_explicit(tmp_path):
     assert path.stat().st_mode & 0o777 == 0o600
     with pytest.raises(UsageError, match="another API"):
         EventInbox(path, "different identity")
+
+
+@pytest.mark.parametrize("mode", [0o777, 0o1777, 0o702])
+@pytest.mark.parametrize("command", ["init", "watch", "ack"])
+def test_folder_writable_by_everyone_is_refused(monkeypatch, tmp_path, capsys, mode, command):
+    monkeypatch.setattr(cli, "client_from_args", lambda args: Client())
+    folder = tmp_path / "shared"
+    folder.mkdir()
+    folder.chmod(mode)
+    extra = {
+        "init": ["--after", "head", "--snapshot-reconciled"],
+        "watch": ["--once"],
+        "ack": ["event-1"],
+    }[command]
+    common = ["--vendor-workshop-id", "3", "--state-file", str(folder / "inbox")]
+    assert cli.main(["events", command, *common, *extra]) != 0
+    assert "private folder" in capsys.readouterr().err
+    assert list(folder.iterdir()) == []
+
+
+def test_folder_of_another_user_is_refused(monkeypatch, tmp_path):
+    owner = tmp_path.stat().st_uid
+    monkeypatch.setattr(os, "getuid", lambda: owner + 1)
+    if owner == 0:
+        pytest.skip("root-owned folders are allowed")
+    with pytest.raises(UsageError, match="another user"):
+        EventInbox(tmp_path / "inbox", "identity")
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("mode", [0o700, 0o755, 0o775])
+def test_own_folder_is_accepted(tmp_path, mode):
+    folder = tmp_path / "own"
+    folder.mkdir()
+    folder.chmod(mode)
+    inbox = EventInbox(folder / "inbox", "identity")
+    inbox.initialize("head")
+    assert inbox.get("cursor") == "head"
+    inbox.close()
 
 
 def test_failed_transaction_cannot_advance_or_accept(tmp_path):

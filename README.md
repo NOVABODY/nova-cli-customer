@@ -223,6 +223,10 @@ nova events watch --vendor-workshop-id 3 --state-file ./events.sqlite
 nova events ack --vendor-workshop-id 3 --state-file ./events.sqlite EVENT_CURSOR
 ```
 
+Keep the inbox in a private folder. Event commands refuse a `--state-file` folder
+that belongs to another user (other than root) or is writable by everyone, such as
+`/tmp`. If an existing inbox is refused, initialize a new one in a private folder.
+
 `watch` emits NDJSON. Each page and resume cursor are committed together before
 output. A failed output can therefore leave the cursor advanced with the accepted
 events still pending; restart to replay them. Acknowledge each event only after
