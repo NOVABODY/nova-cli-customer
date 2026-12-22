@@ -250,3 +250,11 @@ def test_pickup_accepts_date_only_and_rejects_mixed_time_input():
     assert model.model_validate(payload).model_dump(mode='json', exclude_none=True) == payload
     with pytest.raises(ValidationError):
         model.model_validate({**payload, 'start': '2026-11-20T13:00:00Z', 'end': '2026-11-20T16:00:00Z'})
+
+
+def test_reject_cmr_bundle_refuses_a_receipt_for_another_bundle():
+    client = SimpleNamespace(request=Mock(return_value={'ref': 'B-2', 'rejected': True}))
+    with pytest.raises(ApiError) as error:
+        steps.execute(client, steps.REJECT, {'ref': 'B-1', 'reason': 'Cannot repair'})
+    assert error.value.code == 'outcome_unknown'
+    assert client.request.call_count == 1
