@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 from nova_cli_public.client import ApiClient, NoRedirects
 from nova_cli_public.config import data_dir
 from nova_cli_public.errors import ApiError, PollTimeout, UsageError
+from nova_cli_public.local_files import write_text_atomic
 from nova_cli_public.output import emit
 
 
@@ -558,9 +559,7 @@ def vehicle_report_key(report: dict[str, Any]) -> tuple[datetime, int]:
 def write_json_file(path: Path, value: Any) -> None:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(path.suffix + ".tmp")
-        tmp.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        tmp.replace(path)
+        write_text_atomic(path, json.dumps(value, indent=2, sort_keys=True) + "\n")
     except OSError as exc:
         raise UsageError(f"Could not write JSON file {path}: {exc}") from exc
 
