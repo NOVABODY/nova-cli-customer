@@ -123,3 +123,34 @@ def test_custody_file_limit_is_checked_before_any_file_read(tmp_path, monkeypatc
     monkeypatch.setattr(local_inputs, '_read', lambda *a: pytest.fail('Do not read an oversized list'))
     with pytest.raises(UsageError), local_inputs.local_inputs({'photo_file': ['photo.png'] * 13}, tmp_path):
         pytest.fail('Oversized list was admitted')
+
+
+@pytest.mark.parametrize('name,arguments', [
+    ('list_vehicles', {'extra_file': ['notes.txt', 'notes.txt']}),
+    ('list_vehicles', {'file': 'notes.txt'}),
+    ('unknown_tool', {'file': 'notes.txt'}),
+    ('create_vehicle_report', {'data_file': ['notes.txt', 'notes.txt']}),
+])
+def test_mcp_refuses_unsupported_file_arguments_before_reading(tmp_path, monkeypatch, name, arguments):
+    from nova_cli_public import local_inputs
+
+    (tmp_path / 'notes.txt').write_text('{}')
+    monkeypatch.setattr(local_inputs, '_read', lambda *args: pytest.fail('Read a file before validation'))
+    service = FileReader()
+    server = create_server(service, file_root=tmp_path)
+    result = asyncio.run(server.request_handlers[types.CallToolRequest](types.CallToolRequest(
+        method='tools/call', params=types.CallToolRequestParams(name=name, arguments=arguments)))).root
+    assert result.isError and result.structuredContent == {'error': {'code': 'invalid_arguments'}}
+    assert not service.calls
+
+
+def test_mcp_still_accepts_a_list_of_custody_photos(tmp_path):
+    from nova_cli_public.local_inputs import local_inputs
+    from nova_cli_public.reads import MODELS
+
+    for index in range(12):
+        (tmp_path / f'{index}.png').write_bytes(b'\x89PNG\r\n\x1a\npayload')
+    names = [f'{index}.png' for index in range(12)]
+    fields = MODELS['check_in_vehicle'].model_fields
+    with local_inputs({'photo_file': names}, tmp_path, tool='check_in_vehicle', fields=fields) as values:
+        assert [Path(path).name for path in values['photo_file']] == names

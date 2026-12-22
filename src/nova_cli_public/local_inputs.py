@@ -44,8 +44,11 @@ def _read(root, value, limit=MAX_INPUT_BYTES):
 
 
 @contextmanager
-def local_inputs(arguments, root, *, tool=None):
-    """Do not let a handler reopen an attacker-swapped source or follow a link."""
+def local_inputs(arguments, root, *, tool=None, fields=None):
+    """Do not let a handler reopen an attacker-swapped source or follow a link.
+
+    With fields, refuse undeclared file arguments before reading any file.
+    """
     if tool == 'get_skill':
         yield arguments  # A remote catalog path, never a local file input.
         return
@@ -53,6 +56,10 @@ def local_inputs(arguments, root, *, tool=None):
                 if (key == 'file' or key.endswith('_file') or
                     (key in ('odometer_photo_path', 'work_photo_path') and isinstance(value, str)
                      and not value.startswith('photos/'))) and value is not None and value != []}
+    if fields is not None and set(selected) - set(fields):
+        raise UsageError('Use the file arguments of this tool.')
+    if any(isinstance(value, list) for key, value in selected.items() if key != 'photo_file'):
+        raise UsageError('Use one file.')
     files = selected.get('photo_file')
     if files is not None and (not isinstance(files, list) or len(files) > 12):
         raise UsageError('Use at most 12 photos.')

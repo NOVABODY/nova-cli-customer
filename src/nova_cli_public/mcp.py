@@ -26,6 +26,7 @@ from nova_cli_public.event_commands import EVENT_LOCAL_TOOLS
 from nova_cli_public.events import EventInboxError, cursor_reset_detail
 from nova_cli_public.local_inputs import local_inputs
 from nova_cli_public.reads import BY_TOOL, FILE_TOOLS, LOCAL_READ_TOOLS, WRITE_TOOLS
+from nova_cli_public.reads import MODELS as TOOL_MODELS
 from nova_cli_public.reads import CustomerReadService as DelegatedService
 from nova_cli_public.result_guidance import RESULT_GUIDANCE
 from nova_cli_public.skills import INSTRUCTIONS as SKILL_INSTRUCTIONS
@@ -113,7 +114,9 @@ def create_server(service, *, file_root=None, announcements=None):
                     if arguments:
                         raise ValueError("No arguments")
                     return load(service.client)
-                with local_inputs(arguments, root, tool=name) as inputs:
+                if name not in TOOL_MODELS:
+                    raise ValueError("Unknown tool")
+                with local_inputs(arguments, root, tool=name, fields=TOOL_MODELS[name].model_fields) as inputs:
                     return service.run(name, inputs)
             data = await asyncio.to_thread(run)
             if isinstance(data, EmbeddedDocument):
