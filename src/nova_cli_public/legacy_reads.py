@@ -23,6 +23,7 @@ from nova_cli_public.config import data_dir
 from nova_cli_public.errors import ApiError, PollTimeout, UsageError
 from nova_cli_public.local_files import write_text_atomic
 from nova_cli_public.output import emit
+from nova_cli_public.repair_consent import check_repeat_filter
 
 
 def client_from_args(args):
@@ -159,12 +160,14 @@ def cmd_defect_list(args: argparse.Namespace) -> Any:
                 "tz_offset_minutes",
                 "open_only",
                 "include_no_shop",
+                "no_repeat_report",
                 "include_available",
                 "opportunities_only",
                 "first_recap_dsp_id",
             ],
         ),
     )
+    check_repeat_filter(response, getattr(args, "no_repeat_report", None))
     if args.status and isinstance(response, dict) and isinstance(response.get("items"), list):
         items = [item for item in response["items"] if defect_matches_status(item, args.status)]
         filtered = dict(response)

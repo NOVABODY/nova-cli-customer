@@ -403,8 +403,8 @@ It does not fetch a provider URL or download files. Use the existing
 
 Review pending defects with `nova defect-review queue --limit 50`. Read the
 history with `nova defect-review history FD-1`. Use `nova defect-review approve
-FD-1` or `nova defect-review reject FD-1 --reject-reason-code duplicate` to record
-a decision. Run `nova capabilities --command "defect-review approve" --json` for
+FD-1` or `nova defect-review reject FD-1 --reject-reason-code
+does_not_need_action_now` to record a decision. Run `nova capabilities --command "defect-review approve" --json` for
 all routing fields. Request the exact `defect_reviews.queue.list.v1`,
 `defect_reviews.list.v1`, `defect_reviews.approve.v1`, or
 `defect_reviews.reject.v1` operations at sign-in. Decisions require write scope.
@@ -417,7 +417,65 @@ complete-externally FD-1 --note "Fixed by another shop"`. Add
 only this defect off its own repair, and the shop is told and sees the note.
 Shared repairs, vendor requests and body repairs need Nova Fora support. These
 use `defect_reviews.external_completion.get.v1` and
-`defect_reviews.complete_externally.v1`.
+`defect_reviews.complete_externally.v1`. `defect-review reject --release-repair`
+follows the same rule.
+
+### Open defects and DSP decisions
+
+These commands and local MCP tools need an API and sign-in service that list the
+operations below. If the API does not have an operation yet, the command says so
+and changes nothing.
+
+- `nova decision-request list --overdue` lists repairs that wait for a DSP
+  decision. `nova decision-request answer 5 --answer send --vendor-workshop-id 3`
+  answers one request; the other answers are `queue` and `close`. Site admins use
+  `decision-request ask FD-7`, `decision-request remind 5` and
+  `decision-request remind-all --dsp-id DSP-7`, and cannot answer. A `notice` says
+  when nobody at the DSP gets an email. The `answer` in the reply is what happened:
+  `send` becomes `queue` when the shop queues its work. A body repair takes only
+  `close`; use `body-repair create` to get quotes. A request closes when no shop can
+  take the repair, and can open again later with the same `id` and a new `due_at`.
+- `nova defect actionable` lists open defects with who must act next.
+  The local MCP tool returns 50 rows by default and 200 at most; `notice` says when
+  rows are missing and `next_offset` gives the next page. The CLI returns every row
+  unless you add `--limit`. `rental_approval.repair_request_id` is only for the two
+  repair-request commands below.
+  `nova defect attention-count` counts what waits for you.
+- `nova vehicle needing-repair` lists vans with open defects. A van in the tile
+  `unclear_report` has only a report to review, and no `lead_defect`.
+  `nova vehicle repair-summary VAN-7` reads one van's defects and repair history.
+  It leaves out work order and repair request numbers. The MCP tool also leaves out
+  estimates.
+- `nova defect auto-routing show FD-7` previews automatic sending of a repair group
+  to one shop. `defect auto-routing enable FD-7` turns it on and also sends the
+  matching open defects, so show the preview to the user first.
+  `defect auto-routing disable FD-7` stops it; the first shop stays. An external
+  vendor gets only new repairs. `not_routed` gives the reasons for repairs that
+  were not sent, and `pending_count` is what is still being sent.
+- `nova defect-review mark-rush FD-7 --rush-acknowledged --key-location "Front desk"`
+  marks an approved defect as rush.
+- `nova defect-routing route-external RR-7 --external-vendor-id 3` sends a request to
+  an external vendor. `nova defect-routing accept-rental-rejection RR-7 --accept-cost
+  --vendor-workshop-id 3` accepts the DSP cost of a repair that the rental company
+  rejected.
+- `nova defect flag-bundle FD-7` flags a defect for the next bundle (site admins).
+  Add `--remove` to remove the flag.
+
+`defect list`, `defect actionable`, `defect-review queue` and
+`vehicle needing-repair` accept `--no-repeat-report`: only defects that nobody
+reported again. Rows show `first_reported_at` and `last_reported_at`. If the API
+is too old to filter, the command fails instead of returning the full list.
+Use `defect create --repeat-report-key UUID` to save a repeat report when a
+matching defect already has work. Use the same UUID to retry the same report.
+
+The operations are `decision_requests.list.v1`, `decision_requests.respond.v1`,
+`decision_requests.create.v1`, `decision_requests.remind.v1`,
+`decision_requests.remind_all.v1`, `defects.auto_routing.disable.v1`,
+`defects.actionable.v1`, `defects.attention_count.v1`,
+`defects.auto_routing.get.v1`, `defects.auto_routing.enable.v1`,
+`defects.bundle_flag.v1`, `defect_reviews.mark_rush.v1`,
+`repair_requests.route_external.v1`, `repair_requests.accept_rental_rejection.v1`,
+`vehicles.repair_summary.get.v1` and `vehicles.needing_repair.list.v1`.
 
 Use `nova vehicle decode-vin 1FTBR1C80MKA12345` to read VIN data. Use
 `nova vehicle update VAN-1 --data '{"plate":"NEW123"}'` to change van data.
@@ -858,6 +916,12 @@ obtain acknowledgment before sending `rush_acknowledged: true` with `is_rush`.
 Rush work receives priority and immediate repair before formal FMC approval;
 the DSP may have to pay the full repair cost if the FMC declines. Do not infer
 acknowledgment from the rush flag. The API enforces and audits the requirement.
+The CLI and local MCP refuse a rush request without `--rush-acknowledged`
+(`rush_acknowledged: true`) before they send anything. They never set a consent
+for you. When the API refuses a shop because of cost, rental terms or Station,
+the error names the flag that accepts it: `--accept-out-of-fmc-cost`,
+`--accept-dsp-responsibility` or `--accept-outside-station`.
+`defect-routing resume` accepts the rush, key location and two cost flags.
 
 For AMR routing outside the van's FMC relationship, inspect `defect-routing shops` with `--defect-id` and `--include-out-of-scope`. An authorized DSP owner or manager can use `defect-review approve --accept-out-of-fmc-cost` only after explicit approval that the DSP may pay the full repair cost. CLI and local MCP share this field. The API keeps the defect and billing category AMR and records the confirmation with the selected shop.
 

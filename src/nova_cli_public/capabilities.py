@@ -5,6 +5,7 @@ import argparse
 from nova_cli_public import __version__
 from nova_cli_public.errors import UsageError
 from nova_cli_public.event_commands import EVENT_LOCAL_TOOLS
+from nova_cli_public.open_defects import DETAILS as OPEN_DEFECT_DETAILS
 from nova_cli_public.read_routes import READ_POST_ROUTES, READ_ROUTES
 from nova_cli_public.reads import BY_COMMAND, BY_TOOL, CustomerReadService, input_model
 from nova_cli_public.result_guidance import RESULT_GUIDANCE
@@ -13,6 +14,7 @@ from nova_cli_public.write_routes import PHOTO_COMMIT_GRANTS, WRITE_ROUTES
 # Only effect/usage information lives here. Arguments come from the real parser;
 # fleet input/output contracts come from the same models used during execution.
 DETAILS = {
+    **OPEN_DEFECT_DETAILS,
     "announcements": ("Read new features and repair offers.",
                       ["remote_read"], "nova announcements --json"),
     "bundle-address get": ("Read the bundle drop-off address.", ["remote_read"], "nova bundle-address get DFS-B-2026-0001"),
@@ -56,7 +58,7 @@ DETAILS = {
     "defect-review queue": ("List defects that need review.", ["remote_read"], "nova defect-review queue"),
     "defect-review history": ("Read defect review history.", ["remote_read"], "nova defect-review history FD-1"),
     "defect-review approve": ("Approve a defect and select its repair destination.", ["remote_write"], "nova defect-review approve FD-1"),
-    "defect-review reject": ("Reject a defect.", ["remote_write"], "nova defect-review reject FD-1 --reject-reason-code duplicate"),
+    "defect-review reject": ("Reject a defect.", ["remote_write"], "nova defect-review reject FD-1 --reject-reason-code does_not_need_action_now"),
     "body-repair invoice": (
         "Download the available Body repair invoice or receipt PDF.",
         ["remote_read", "local_file_write"],

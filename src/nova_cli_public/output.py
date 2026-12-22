@@ -61,6 +61,16 @@ def _one_line(value: Any) -> str:
         "email",
         "title",
         "created_at",
+        "defect_id",
+        "defect_label",
+        "due_at",
+        "overdue",
+        "first_reported_at",
+        "last_reported_at",
+        "last_reported_by",
+        "lead_defect",
+        "other_open_count",
+        "unclear_report_count",
     ]
     parts = []
     for key in preferred:

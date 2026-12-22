@@ -179,7 +179,8 @@ READ_COMMANDS = [
         "command": "search",
         "tool": "search",
         "grant": "search.list.v1",
-        "arguments": [(["query"], {}), (["--limit"], {"type": "int"})],
+        "arguments": [(["query"], {"help": "One character finds only a van with exactly that fleet ID."}),
+                      (["--limit"], {"type": "int"})],
         "groups": [],
         "handler": lambda args: handlers.client_from_args(args).request(
             "GET", "/search", query=handlers.clean_query({"q": args.query, "limit": args.limit})
@@ -581,6 +582,8 @@ for entry in READ_COMMANDS:
             (["--" + name.replace("_", "-")], {"action": "BooleanOptionalAction", "default": None})
             for name in ("open_only", "include_no_shop")
         ]
+        entry["arguments"] += [(["--no-repeat-report"], {"action": "store_true", "default": None,
+                                "help": "Only defects that nobody reported again."})]
 
 
 _opportunity_list = next(entry for entry in READ_COMMANDS if entry['command'] == 'defect list')

@@ -18,6 +18,8 @@ from nova_cli_public.config import ConfigStore
 from nova_cli_public.errors import (
     ApiError,
     AuthError,
+    ConsentRequired,
+    GuidedApiError,
     NovaCliError,
     TokenStoreUnavailable,
     UsageError,
@@ -25,6 +27,8 @@ from nova_cli_public.errors import (
 from nova_cli_public.event_commands import EVENT_LOCAL_TOOLS
 from nova_cli_public.events import EventInboxError, cursor_reset_detail
 from nova_cli_public.local_inputs import local_inputs
+from nova_cli_public.open_defects import MODELS as OPEN_DEFECTS
+from nova_cli_public.open_defects import without_summary_estimates
 from nova_cli_public.reads import BY_TOOL, FILE_TOOLS, LOCAL_READ_TOOLS, WRITE_TOOLS
 from nova_cli_public.reads import MODELS as TOOL_MODELS
 from nova_cli_public.reads import CustomerReadService as DelegatedService
@@ -129,6 +133,8 @@ def create_server(service, *, file_root=None, announcements=None):
                         mimeType=descriptor["mime_type"], blob=base64.b64encode(data.data).decode('ascii')))])
             if (BY_TOOL.get(name, {}).get("grant") or "").startswith(("work_orders.", "cmr_quotes.")):
                 data = without_estimates(data)
+            if name == "get_vehicle_repair_summary":
+                data = without_summary_estimates(data)
             return types.CallToolResult(
                 structuredContent=data,
                 isError=name in ('preview_fleet_import', 'apply_fleet_import') and data.get('ok') is False,
@@ -142,6 +148,12 @@ def create_server(service, *, file_root=None, announcements=None):
             return error("invalid_arguments")
         except AuthError:
             return error("authentication_required")
+        except ConsentRequired as exc:
+            return types.CallToolResult(isError=True, structuredContent={"error": {"code": "consent_required"}},
+                content=[types.TextContent(type="text", text=str(exc))])
+        except GuidedApiError as exc:
+            return types.CallToolResult(isError=True, content=[types.TextContent(type="text", text=str(exc))],
+                structuredContent={"error": {"code": exc.code, "status": exc.status, "detail": exc.detail}})
         except ApiError as exc:
             if name in body_quotes.MODELS:
                 quote_error, message = body_quotes.error_info(name, exc)
@@ -215,7 +227,10 @@ def create_server(service, *, file_root=None, announcements=None):
             return error("event_inbox_error", {"message": str(exc)})
         except TokenStoreUnavailable:
             return error("credential_store_unavailable")
-        except UsageError:
+        except UsageError as exc:
+            if name in OPEN_DEFECTS:
+                return types.CallToolResult(isError=True, structuredContent={"error": {"code": "invalid_arguments"}},
+                    content=[types.TextContent(type="text", text=str(exc))])
             return error("invalid_arguments")
         except (NovaCliError, OSError):
             return error("unavailable")

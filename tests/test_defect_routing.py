@@ -66,17 +66,26 @@ def test_unmatched_route_receipt_is_unknown(monkeypatch, value):
     assert error.value.code == 'outcome_unknown' and len(client.calls) == 1
 
 
-def test_cli_and_local_mcp_preserve_bundle_queue_receipt(monkeypatch):
+def test_cli_and_local_mcp_hide_the_bundle_queue_from_a_routing_reply(monkeypatch):
     from unittest.mock import create_autospec
 
     from nova_cli_public.client import ApiClient
     receipt = {'id': 'RR-7', 'status': 'open', 'work_order_ids': [],
-               'routing_outcome': 'bundle_queue', 'bundle_workshop_id': 3, 'bundle_routing_origin': 'manual'}
+               'routing_outcome': 'bundle_queue', 'bundle_workshop_id': 3, 'bundle_routing_origin': 'manual', 'capacity_shops': ['Test Shop']}
     api = create_autospec(ApiClient, instance=True)
     api.request.return_value = receipt
     monkeypatch.setattr(legacy_reads, 'client_from_args', lambda args: api)
     args = cli.build_parser().parse_args(['defect-routing', 'resume', 'RR-7', '--vendor-workshop-id', '3'])
-    assert args.handler(args) == receipt
-    assert CustomerReadService(api).run('route_repair_request', {'rr_id': 'RR-7', 'vendor_workshop_id': 3}) == receipt
+    shown = args.handler(args)
+    assert shown == {'id': 'RR-7', 'status': 'open', 'work_order_ids': [], 'routing_outcome': 'waiting_for_approved_shop'}
+    assert CustomerReadService(api).run('route_repair_request', {'rr_id': 'RR-7', 'vendor_workshop_id': 3}) == shown
     assert api.request.call_count == 2
     api.request.assert_called_with('POST', '/repair-requests/RR-7/route', query={'mode': 'resume'}, json_body={'vendor_workshop_id': 3})
+
+
+def test_a_shop_keeps_the_order_numbers_for_its_next_step(monkeypatch):
+    client = Client()
+    monkeypatch.setattr(client, 'request', lambda *args, **kwargs: {
+        'id': 'RR-7', 'status': 'accepted', 'work_order_ids': [8], 'routing_outcome': 'work_order'})
+    value = CustomerReadService(client).run('route_repair_request', {'rr_id': 'RR-7', 'vendor_workshop_id': 3})
+    assert value == {'id': 'RR-7', 'status': 'accepted', 'work_order_ids': [8], 'routing_outcome': 'work_order'}

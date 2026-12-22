@@ -37,3 +37,11 @@ class ApiError(NovaCliError):
         self.code = code
         self.detail = detail
         self.request_id = request_id
+
+
+class GuidedApiError(ApiError):
+    """An API refusal whose message tells the user the next step. The CLI and MCP show it."""
+
+
+class ConsentRequired(UsageError):
+    """The user did not give an explicit consent. No request was sent."""
