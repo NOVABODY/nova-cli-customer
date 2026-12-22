@@ -215,3 +215,66 @@ def test_unreadable_write_response_reaches_mcp_as_unknown():
 
     result = asyncio.run(check())
     assert result.isError and result.structuredContent == {'error': {'code': 'outcome_unknown'}}
+
+
+class Sized(io.BytesIO):
+    status = 200
+
+    def __init__(self, body=b'{}'):
+        super().__init__(body)
+        self.headers, self.sizes = Message(), []
+
+    def read(self, size=-1):
+        assert size >= 0, 'Every response read needs a byte limit'
+        self.sizes.append(size)
+        return super().read(size)
+
+
+def limited_client(reply, status=None):
+    class Reply(Opener):
+        def open(self, request, timeout):
+            self.calls.append(request)
+            if status is not None:
+                raise urllib.error.HTTPError(request.full_url, status, 'error', reply.headers, reply)
+            return reply
+
+    client = ApiClient(Profile('test', 'https://nova.example/api'), object(), opener=Reply())
+    client.access_token = 'synthetic-access'
+    return client
+
+
+def test_response_and_error_bodies_are_read_with_a_limit(monkeypatch):
+    from nova_cli_public import client as module
+
+    reply = Sized()
+    assert limited_client(reply).request('GET', '/vehicles') == {}
+    assert reply.sizes == [module.RESPONSE_MAX_BYTES + 1]
+    reply = Sized()
+    with pytest.raises(ApiError) as raised:
+        limited_client(reply, 404).request('GET', '/vehicles')
+    assert raised.value.status == 404 and reply.sizes == [module.ERROR_MAX_BYTES + 1]
+
+
+def test_oversized_bodies_are_refused_without_losing_the_outcome(monkeypatch):
+    from nova_cli_public import client as module
+
+    monkeypatch.setattr(module, 'RESPONSE_MAX_BYTES', 8)
+    monkeypatch.setattr(module, 'ERROR_MAX_BYTES', 8)
+    large = b'{"detail":"too long"}'
+    with pytest.raises(ApiError) as raised:
+        limited_client(Sized(large)).request('GET', '/vehicles')
+    assert raised.value.code is None
+    with pytest.raises(ApiError) as raised:
+        limited_client(Sized(large)).request('POST', '/vehicles/VAN-1/notes', json_body={'body': 'Note'})
+    assert raised.value.code == 'outcome_unknown'
+    with pytest.raises(ApiError) as raised:
+        limited_client(Sized(large), 409).request('POST', '/vehicles/VAN-1/notes', json_body={'body': 'Note'})
+    assert raised.value.status == 409 and raised.value.detail is None
+
+
+def test_upload_response_is_read_with_a_limit():
+    from nova_cli_public import client as module
+
+    reply = Sized(b'stored')
+    limited_client(reply).put_bytes('https://nova.example/photo', b'photo', content_type='image/png')
+    assert reply.sizes == [module.ERROR_MAX_BYTES]
