@@ -20,9 +20,10 @@ def valid_url(value, schemes):
 
 
 def surface(value, web_url):
-    if 'items' in value:
-        return {**value, 'items': [surface(row, web_url) for row in value['items']]}
     result = dict(value)
+    if isinstance(value.get('items'), list):
+        # A record can also have items. Check its own links below in every case.
+        result['items'] = [surface(row, web_url) if isinstance(row, dict) else row for row in value['items']]
     notes = []
     payment_url = value.get('payment_url')
     if payment_url is not None:
