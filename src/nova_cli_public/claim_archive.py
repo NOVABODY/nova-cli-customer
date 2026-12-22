@@ -1,6 +1,7 @@
 """Bounded validation of the existing stored documentation ZIP; never extract files."""
 import io
 import re
+import stat
 import struct
 import zipfile
 
@@ -50,7 +51,11 @@ def read(response, limit):
             pdfs = notes = total = 0
             for entry in entries:
                 name = entry.filename
-                if (len(name) > 200 or '/' in name or '\\' in name or ':' in name or '\x00' in name
+                # The high half holds a Unix mode when the writer records one.
+                kind = stat.S_IFMT(entry.external_attr >> 16)
+                if (len(name) > 200 or '/' in name or '\\' in name or ':' in name
+                        or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in name)
+                        or kind not in (0, stat.S_IFREG)
                         or len(name.encode('utf-8')) > 800 or entry.extra or entry.comment
                         or entry.is_dir() or entry.flag_bits & 1 or entry.compress_type != zipfile.ZIP_STORED
                         or entry.compress_size != entry.file_size or entry.file_size <= 0):
