@@ -208,7 +208,10 @@ class ApiClient:
                 finally:
                     exc.close()
             else:
-                raw = exc.read() if max_bytes is None else exc.read(max_bytes + 1)
+                try:
+                    raw = exc.read() if max_bytes is None else exc.read(max_bytes + 1)
+                except (OSError, HTTPException):
+                    raw = b""  # The status is known even when the body is not.
             if pdf or archive or image or report_format:
                 body = {}
                 if len(raw) <= PDF_ERROR_MAX_BYTES and 'application/json' in exc.headers.get('Content-Type', '').lower():
@@ -218,7 +221,10 @@ class ApiClient:
                     except UnicodeError:
                         pass
             else:
-                body = _decode_body(raw, exc.headers.get("Content-Type", ""))
+                try:
+                    body = _decode_body(raw, exc.headers.get("Content-Type", ""))
+                except (ValueError, RecursionError):
+                    body = None
             code = body.get("code") if isinstance(body, dict) else None
             detail = body.get("detail") if isinstance(body, dict) else body
             if code is None and isinstance(detail, dict):
@@ -240,8 +246,10 @@ class ApiClient:
             ) from exc
         except urllib.error.URLError as exc:
             raise ApiError(f"Could not reach Nova API at {self.profile.api}: {exc.reason}") from exc
-        except (TimeoutError, ConnectionError, HTTPException, UnicodeError) as exc:
+        except (OSError, HTTPException) as exc:
             raise ApiError("Nova API connection interrupted or timed out.") from exc
+        except (ValueError, RecursionError) as exc:
+            raise ApiError("Nova returned an unreadable response.") from exc
 
     def _url(
         self,
@@ -346,7 +354,7 @@ class ApiClient:
                 return _decode_body(response.read(), response.headers.get("Content-Type", ""))
         except urllib.error.HTTPError as exc:
             raise ApiError("Photo upload was rejected.", status=exc.code) from None
-        except (urllib.error.URLError, TimeoutError, ConnectionError, HTTPException, UnicodeError):
+        except (OSError, HTTPException, ValueError, RecursionError):
             raise ApiError(
                 "The upload outcome is unknown. Check the record before trying again.",
                 code="outcome_unknown",

@@ -2,6 +2,7 @@ import io
 import json
 import urllib.error
 from email.message import Message
+from http.client import IncompleteRead
 
 import pytest
 
@@ -141,3 +142,76 @@ def test_expired_write_token_refreshes_before_the_only_mutation_send(monkeypatch
     assert refreshed == [True], 'Refresh a known expired token before sending a write'
     assert len(opener.calls) == 1
     assert opener.calls[0].get_header('Authorization') == 'Bearer new-access'
+
+
+UNREADABLE = [b'\xff\xfe', b'{"count":' + b'9' * 5000 + b'}', b'[' * 200_000]
+
+
+def write(error=None, body=b'{}', **changes):
+    class Reply(io.BytesIO):
+        status = 200
+        headers = Message()
+
+        def read(self, size=-1):
+            if 'failure' in changes:
+                raise changes['failure']
+            return super().read(size)
+
+    class Once(Opener):
+        def open(self, request, timeout):
+            self.calls.append(request)
+            if error is not None:
+                raise urllib.error.HTTPError(request.full_url, error, 'error', Message(), Reply(body))
+            return Reply(body)
+
+    opener = Once()
+    client = ApiClient(Profile('test', 'https://nova.example/api'), object(), opener=opener)
+    client.access_token = 'synthetic-access'
+    with pytest.raises(ApiError) as raised:
+        client.request('POST', '/vehicles/VAN-1/notes', json_body={'body': 'Note'})
+    assert len(opener.calls) == 1
+    return raised.value
+
+
+@pytest.mark.parametrize('body', UNREADABLE)
+@pytest.mark.parametrize('status', [None, 502])
+def test_unreadable_write_response_has_unknown_outcome(status, body):
+    error = write(status, body)
+    assert error.code == 'outcome_unknown' and error.status == status
+
+
+@pytest.mark.parametrize('body', UNREADABLE)
+def test_unreadable_refusal_keeps_its_status(body):
+    error = write(409, body)
+    assert error.status == 409 and error.code is None and error.detail is None
+
+
+@pytest.mark.parametrize('failure', [TimeoutError('slow'), OSError('tls'), IncompleteRead(b'')])
+def test_interrupted_write_response_has_unknown_outcome(failure):
+    assert write(failure=failure).code == 'outcome_unknown'
+    assert write(502, failure=failure).code == 'outcome_unknown'
+    assert write(422, failure=failure).status == 422
+
+
+def test_unreadable_write_response_reaches_mcp_as_unknown():
+    import asyncio
+
+    from mcp.shared.memory import create_connected_server_and_client_session
+
+    from nova_cli_public.mcp import create_server
+    from nova_cli_public.reads import CustomerReadService
+
+    class Unreadable(Opener):
+        def open(self, request, timeout):
+            self.calls.append(request)
+            raise urllib.error.HTTPError(request.full_url, 502, 'error', Message(), io.BytesIO(b'\xff'))
+
+    client = ApiClient(Profile('test', 'https://nova.example/api'), object(), opener=Unreadable())
+    client.access_token = 'synthetic-access'
+
+    async def check():
+        async with create_connected_server_and_client_session(create_server(CustomerReadService(client))) as sdk:
+            return await sdk.call_tool('add_vehicle_note', {'vehicle_id': 'VAN-1', 'body': 'Note'})
+
+    result = asyncio.run(check())
+    assert result.isError and result.structuredContent == {'error': {'code': 'outcome_unknown'}}
