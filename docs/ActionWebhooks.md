@@ -5,10 +5,41 @@ approve in Nova's assistant connection settings. The receiver must keep a durabl
 inbox and start your agent. Connecting an MCP client does not start an agent when
 a webhook arrives.
 
-Only ordinary service-writer CMR quote decisions are supported in this version.
+Webhooks support only ordinary service-writer CMR quote decisions in this version.
 Schedule requests, Body Repair quotes and confirmations are not supported yet.
 DSP owners and managers can use existing quote decision tools within their saved
 permissions. A read-only connection cannot approve a quote.
+
+## Ask what changed in a fleet
+
+DSP owners, managers and dispatchers can ask for changes to fleet records instead of
+reading whole lists again. Choose one or more kinds:
+
+| Kind | Changes | Read next |
+| --- | --- | --- |
+| `defect` | `reported`, `reviewed`, `changed`, `removed` | the defect |
+| `driver_report` | `waiting`, `sorted` | the vehicle report |
+| `repair` | `scheduled`, `changed`, `finished` | the defect |
+| `van` | `grounded`, `back_in_service` | the vehicle |
+
+1. Read once without a cursor and save `next_cursor`:
+
+```sh
+nova actions events --kinds defect driver_report repair van --json
+```
+
+2. Read the current open defects and pending vehicle reports once.
+3. Later, add `--after CURSOR` with the same kinds. Continue while `has_more` is true,
+   and save the last `next_cursor`. Read only the records that the events name.
+
+An event names a record and carries no detail. It does not approve or authorize
+anything. A repair event names the defect. Body repair orders, bundle follow-up visits,
+photos, comments and repeat reports make no event. For `reconcile_required`, read the list for that kind
+again. Changes can repeat. A cursor works only with the kinds it was made for, and
+expires after 30 days; `cursor_expired` returns a new one to use after a full read.
+
+Without kinds, the read returns only CMR quote decisions. Webhooks send only those too.
+Hosted MCP takes `kinds` as a list in the `query` object.
 
 ## Set up a receiver
 

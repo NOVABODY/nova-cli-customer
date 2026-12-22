@@ -17,6 +17,10 @@ CASES = [
      {'action_key': 'cmr-line-9', 'kind': 'cmr.quote_decision', 'state': 'not_pending'}),
     (['events', '--after', 'opaque'], 'list_action_events', {'after': 'opaque'}, '/action-events', {'after': 'opaque', 'limit': 100},
      {'items': [], 'next_cursor': 'next', 'has_more': False}),
+    (['events', '--kinds', 'defect', 'repair'], 'list_action_events', {'kinds': ['defect', 'repair']}, '/action-events',
+     {'limit': 100, 'kinds': 'defect,repair'},
+     {'items': [{'event_id': 'ae-1-2', 'type': 'record.changed', 'kind': 'repair', 'change': 'finished',
+                 'resource': {'type': 'defect', 'id': 'FD-012'}, 'vehicle_id': 'VAN-0007'}], 'next_cursor': 'next', 'has_more': False}),
     (['webhooks'], 'list_action_webhooks', {}, '/action-webhooks', {}, {'items': []}),
 ]
 
@@ -62,3 +66,12 @@ def test_invalid_action_keys_never_transport(key):
             raise AssertionError('Invalid action key reached transport')
     with pytest.raises(ValidationError):
         CustomerReadService(Api()).run('get_action', {'action_key': key})
+
+
+def test_unknown_change_kind_never_transports():
+    from pydantic import ValidationError
+    class Api:
+        def request(self, *args, **kwargs):
+            raise AssertionError('Unknown kind reached transport')
+    with pytest.raises(ValidationError):
+        CustomerReadService(Api()).run('list_action_events', {'kinds': ['work_order']})

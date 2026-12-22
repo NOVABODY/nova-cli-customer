@@ -1,11 +1,13 @@
 """Action reads and replay; receiver approval remains in Nova web settings."""
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_serializer
 
 from nova_cli_public import legacy_reads
 from nova_cli_public.defect_reviews import positive_reference
 from nova_cli_public.errors import ApiError
+
+Kind = Literal['cmr.quote_decision', 'defect', 'driver_report', 'repair', 'van']
 
 
 class Empty(BaseModel):
@@ -20,6 +22,11 @@ class Actions(Empty):
 class Events(Empty):
     after: Annotated[str, Field(min_length=1, max_length=512)] | None = None
     limit: Annotated[int, Field(ge=1, le=100)] = 100
+    kinds: Annotated[list[Kind], Field(min_length=1, max_length=5)] | None = None
+
+    @field_serializer('kinds')
+    def join_kinds(self, value):
+        return ','.join(dict.fromkeys(value)) if value else None
 
 
 class ActionKey(Empty):
@@ -78,14 +85,20 @@ def run(args):
         {field: getattr(args, field) for field in MODELS[name].model_fields if getattr(args, field, None) is not None})
 
 
+CHANGES = (
+    'Ask what changed since a saved place. Set kinds to defect, driver_report, repair, van or '
+    'cmr.quote_decision (the default). First call without after, save next_cursor, then read the current '
+    'lists once. Later, send the saved cursor with the same kinds and read only the records it names. For '
+    'reconcile_required, read that kind\'s list again. Events do not authorize a change.')
 COMMANDS = []
 for command, tool, operation, arguments, description in [
     ('actions list', 'list_actions', 'actions.list.v1', [(['--after'], {'type': 'int', 'default': 0}), (['--limit'], {'type': 'int', 'default': 100})],
      'Read CMR quote actions.'),
     ('actions get', 'get_action', 'actions.get.v1', [(['action_key'], {})],
      'Read current action state.'),
-    ('actions events', 'list_action_events', 'action_events.list.v1', [(['--after'], {}), (['--limit'], {'type': 'int', 'default': 100})],
-     'Read action changes. Capture the head before a snapshot.'),
+    ('actions events', 'list_action_events', 'action_events.list.v1', [(['--after'], {}), (['--limit'], {'type': 'int', 'default': 100}),
+        (['--kinds'], {'nargs': '+', 'choices': get_args(Kind)})],
+     CHANGES),
     ('actions webhooks', 'list_action_webhooks', 'action_webhooks.list.v1', [],
      'Read webhook delivery status. Approve receivers in Nova web settings.'),
 ]:
