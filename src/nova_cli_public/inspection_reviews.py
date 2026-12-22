@@ -3,13 +3,13 @@
 Verdicts are drafts. Nothing reaches the DSP or shop until a completion that
 carries the token of a preview the reviewer has seen.
 """
-import sys
 from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from nova_cli_public.errors import ApiError
+from nova_cli_public.output import warn
 
 Identifier = Annotated[int, Field(strict=True, gt=0, le=2147483647)]
 Comment = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
@@ -243,7 +243,7 @@ def complete_command(args):
     if token is None:
         preview = execute(client, PREVIEW, base)
         for line in effect_lines(preview) or ['No effects.']:
-            print(line, file=sys.stderr)
+            warn(line.replace('\n', '\\n'))  # A record value cannot add a line.
         blocking = preview.get('blocking') or []
         if blocking:
             undecided = any(blocker.get('code') == 'undecided' for blocker in blocking)
