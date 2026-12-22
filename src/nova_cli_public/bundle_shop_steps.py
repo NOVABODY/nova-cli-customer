@@ -144,7 +144,9 @@ def execute(client, name, arguments, *, pdf_max_bytes=1024 * 1024):
             raise ApiError(UNKNOWN, code='outcome_unknown') from exc
         raise mapped_error(exc) from exc
     try:
-        OUTPUTS[name].model_validate(value)
+        receipt = OUTPUTS[name].model_validate(value)
+        if name == REJECT and receipt.ref != query.ref:
+            raise ValueError(UNKNOWN)
         json.dumps(value, allow_nan=False)
     except (ValueError, TypeError, RecursionError):
         raise ApiError(UNKNOWN, code='outcome_unknown') from None

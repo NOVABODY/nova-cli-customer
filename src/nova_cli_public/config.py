@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from nova_cli_public.errors import UsageError
+from nova_cli_public.local_files import write_text_atomic
 
 APP_NAME = "nova-cli-public"
 DEFAULT_API_URL = "https://app.nova4a.com/api"
@@ -52,13 +53,8 @@ class ConfigStore:
 
     def save(self, data: dict[str, Any]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.replace(tmp, self.path)
-        try:
-            os.chmod(self.path, 0o600)
-        except OSError:
-            pass
+        text = json.dumps(data, indent=2, sort_keys=True) + "\n"
+        write_text_atomic(self.path, text, mode=0o600)
 
     def set_profile(
         self,

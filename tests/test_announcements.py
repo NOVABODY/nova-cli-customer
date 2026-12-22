@@ -36,7 +36,8 @@ def feed():
 
 def test_login_proactively_returns_announcements_without_changing_connection(monkeypatch, capsys):
     client = SimpleNamespace(
-        profile=SimpleNamespace(name="synthetic"), public_request=lambda *args: feed()
+        profile=SimpleNamespace(name="synthetic", api="https://app.example.test/api"),
+        public_request=lambda *args: feed(),
     )
     monkeypatch.setattr(cli, "client_from_args", lambda _: client)
     monkeypatch.setattr(cli.delegated, "login", lambda _: {"connected": True})
@@ -70,7 +71,10 @@ def test_stdio_initialization_and_named_tool_expose_public_feed():
 
 
 async def stdio_scenario():
-    client = SimpleNamespace(public_request=lambda *args: feed())
+    client = SimpleNamespace(
+        profile=SimpleNamespace(api="https://app.example.test/api"),
+        public_request=lambda *args: feed(),
+    )
     server = create_server(CustomerReadService(client), announcements=announcements.load(client))
     options = server.create_initialization_options()
     assert "Repair offer" in options.instructions and "Oferta de reparación" in options.instructions
@@ -164,3 +168,36 @@ def test_skill_library_rejects_invalid_index_urls(url):
     }
     with pytest.raises(ValidationError):
         announcements.validate(value)
+
+
+@pytest.mark.parametrize(
+    "api,kept",
+    [
+        ("https://app.example.test/api", True),
+        ("https://other.example.test/api", False),
+        ("https://app.example.test:8443/api", False),
+    ],
+)
+def test_skill_library_link_uses_the_profile_origin(api, kept):
+    client = SimpleNamespace(profile=SimpleNamespace(api=api), public_request=lambda *args: feed())
+    result = announcements.load(client)
+    assert (result["skill_library_url"] is not None) is kept
+    assert result["available"] and len(result["items"]) == 1
+
+
+def test_slow_feed_stops_at_the_total_deadline(monkeypatch):
+    import threading
+    import time
+
+    release = threading.Event()
+    monkeypatch.setattr(announcements, "FEED_DEADLINE_SECONDS", 0.1)
+    client = SimpleNamespace(
+        profile=SimpleNamespace(api="https://app.example.test/api"),
+        public_request=lambda *args: release.wait(10) and feed(),
+    )
+    started = time.monotonic()
+    try:
+        assert announcements.load(client)["available"] is False
+        assert time.monotonic() - started < 5
+    finally:
+        release.set()

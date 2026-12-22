@@ -3,6 +3,7 @@
 import io
 import json
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -643,3 +644,83 @@ def test_correction_tool_follows_successful_login_consent(client, monkeypatch):
     with pytest.raises(AuthError):
         delegated.login(client, operations=operation, scope='nova:read nova:write')
     assert 'request_work_order_correction' not in service.tool_schemas()
+
+
+def unfinished_clients(port, count, stop):
+    """Open requests that never finish; each new byte restarts a socket timeout."""
+    import socket
+
+    connections = [socket.create_connection(("127.0.0.1", port), timeout=2) for _ in range(count)]
+
+    def send():
+        for connection in connections:
+            connection.sendall(b"G")
+        while not stop.wait(0.1):
+            for connection in connections:
+                try:
+                    connection.sendall(b"a")
+                except OSError:
+                    pass
+        for connection in connections:
+            connection.close()
+
+    thread = threading.Thread(target=send)
+    thread.start()
+    return thread
+
+
+def test_unfinished_request_does_not_block_the_valid_callback(monkeypatch):
+    stop, threads, statuses = threading.Event(), [], []
+
+    def open_browser(url):
+        parameters = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        callback = parameters["redirect_uri"][0]
+        threads.append(unfinished_clients(urllib.parse.urlsplit(callback).port, 3, stop))
+        query = urllib.parse.urlencode({
+            "state": parameters["state"][0], "iss": "https://nova.example", "code": "accepted-code",
+        })
+
+        def respond():
+            with urllib.request.urlopen(callback + "?" + query, timeout=5) as response:
+                statuses.append(response.status)
+
+        threads.append(threading.Thread(target=respond))
+        threads[-1].start()
+        return True
+
+    monkeypatch.setattr(delegated.webbrowser, "open", open_browser)
+    watchdog = threading.Timer(8, stop.set)  # End the requests if the listener waits for them.
+    watchdog.start()
+    try:
+        code, _, _ = delegated.browser_code("https://nova.example", timeout=5)
+    finally:
+        watchdog.cancel()
+        stop.set()
+        for thread in threads:
+            thread.join(5)
+    assert code == "accepted-code" and statuses == [200]
+
+
+def test_unfinished_request_does_not_extend_the_deadline(monkeypatch):
+    stop, threads = threading.Event(), []
+
+    def open_browser(url):
+        parameters = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        port = urllib.parse.urlsplit(parameters["redirect_uri"][0]).port
+        threads.append(unfinished_clients(port, 1, stop))
+        return True
+
+    monkeypatch.setattr(delegated.webbrowser, "open", open_browser)
+    watchdog = threading.Timer(8, stop.set)
+    watchdog.start()
+    started = time.monotonic()
+    try:
+        with pytest.raises(AuthError):
+            delegated.browser_code("https://nova.example", timeout=0.5)
+        elapsed = time.monotonic() - started
+    finally:
+        watchdog.cancel()
+        stop.set()
+        for thread in threads:
+            thread.join(5)
+    assert elapsed < 4

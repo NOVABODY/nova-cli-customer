@@ -1,12 +1,17 @@
 """Bounded public news. No credentials, consent changes, or offer redemption."""
 
 import json
+import queue
+import threading
 from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
+from nova_cli_public.config import api_origin
 from nova_cli_public.errors import NovaCliError
+
+FEED_DEADLINE_SECONDS = 5
 
 
 class Copy(BaseModel):
@@ -67,9 +72,37 @@ def validate(value, *, now=None):
     return feed.model_dump(mode="json")
 
 
+def fetch(client):
+    """Stop waiting at a total deadline. A socket timeout limits only one read."""
+    results = queue.SimpleQueue()
+
+    def request():
+        try:
+            results.put((client.public_request("GET", "/assistant-announcements"), None))
+        except Exception as exc:  # noqa: BLE001 - raised again in the calling thread
+            results.put((None, exc))
+
+    threading.Thread(target=request, daemon=True).start()
+    try:
+        value, error = results.get(timeout=FEED_DEADLINE_SECONDS)
+    except queue.Empty:
+        raise TimeoutError from None
+    if error is not None:
+        raise error
+    return value
+
+
+def pin_library(feed, client):
+    """Keep the skill library link only when it uses the profile's API origin."""
+    url = feed["skill_library_url"]
+    if url is not None and api_origin(url) != api_origin(client.profile.api):
+        feed["skill_library_url"] = None
+    return feed
+
+
 def load(client):
     try:
-        return validate(client.public_request("GET", "/assistant-announcements"))
+        return pin_library(validate(fetch(client)), client)
     except (NovaCliError, OSError, ValueError, TypeError, RecursionError):
         return {
             "schema_version": 1,
