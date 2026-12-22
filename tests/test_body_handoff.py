@@ -91,3 +91,12 @@ def test_local_mcp_read_retains_browser_handoff():
         profile=SimpleNamespace(api='https://nova.example/api'))
     result = CustomerReadService(api).run('get_body_repair_request', {'request_ref': 'BRR-7'})
     assert result['browser_action']['url'] == 'https://nova.example/body-repairs/token/pay'
+
+
+@pytest.mark.parametrize('items', [[], None, ['text', 7], [{'id': 'BRR-8'}]])
+def test_record_with_items_still_checks_its_own_links(items):
+    row = {'id': 'BRR-7', 'items': items, 'payment_url': 'javascript:alert(1)',
+        'browser_action': {'action': 'pay', 'url': 'https://other.example/pay'}}
+    result = surface(row, 'https://nova.example')
+    assert result['payment_url'] is None and result['browser_action'] is None
+    assert result['items'] == items and result['id'] == 'BRR-7'
