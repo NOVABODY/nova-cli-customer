@@ -6,12 +6,15 @@ import base64
 import getpass
 import hashlib
 import secrets
+import socket
 import sys
+import threading
 import time
 import warnings
 import webbrowser
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import ThreadingMixIn
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from nova_cli_public.errors import AuthError, TokenStoreUnavailable, UsageError
@@ -155,9 +158,41 @@ def browser_code(origin, timeout=180, operations=None, scope="nova:read", manual
         base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     )
     outcome = {}
+    done = threading.Event()
+    outcome_lock = threading.Lock()
+    slots = threading.BoundedSemaphore(32)
     deadline = time.monotonic() + timeout
 
-    class Server(HTTPServer):
+    class Server(ThreadingMixIn, HTTPServer):
+        daemon_threads = True  # An unfinished client must not delay exit.
+
+        def process_request(self, request, client_address):
+            if not slots.acquire(blocking=False):
+                self.shutdown_request(request)
+                return
+            try:
+                super().process_request(request, client_address)
+            except BaseException:
+                slots.release()
+                raise
+
+        def process_request_thread(self, request, client_address):
+            expiry = threading.Timer(5, self.expire, (request,))
+            expiry.daemon = True
+            expiry.start()
+            try:
+                super().process_request_thread(request, client_address)
+            finally:
+                expiry.cancel()
+                slots.release()
+
+        @staticmethod
+        def expire(connection):
+            try:
+                connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
         def handle_error(self, request, client_address):
             pass  # Never log callback requests, including interrupted response writes.
 
@@ -193,7 +228,17 @@ def browser_code(origin, timeout=180, operations=None, scope="nova:read", manual
             except (ValueError, TypeError):
                 self.send_error(400)
                 return
-            outcome.update(fields)
+            with outcome_lock:
+                if outcome:
+                    self.send_error(400)
+                    return
+                outcome.update(fields)
+            try:
+                self.respond()
+            finally:
+                done.set()
+
+        def respond(self):
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
@@ -258,8 +303,8 @@ def browser_code(origin, timeout=180, operations=None, scope="nova:read", manual
             opened = False
         if not opened:
             raise AuthError("Cannot open the browser. Run nova auth login --manual.")
-        while not outcome and time.monotonic() < deadline:
-            server.timeout = max(0.01, deadline - time.monotonic())
+        while not done.is_set() and time.monotonic() < deadline:
+            server.timeout = max(0.01, min(0.1, deadline - time.monotonic()))
             server.handle_request()
     if "code" not in outcome:
         raise AuthError("Browser sign-in was not completed. Run `nova auth login` again.")
