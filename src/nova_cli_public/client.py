@@ -29,6 +29,9 @@ NOVA_UPLOAD_ORIGINS = {
 
 PDF_MAX_BYTES = 10 * 1024 * 1024
 PDF_ERROR_MAX_BYTES = 64 * 1024
+# Safety limits, well above any documented response size.
+RESPONSE_MAX_BYTES = 64 * 1024 * 1024
+ERROR_MAX_BYTES = 1024 * 1024
 
 
 def _pdf_target(method, path, query, json_body, raw_body, max_bytes=PDF_MAX_BYTES):
@@ -193,9 +196,10 @@ class ApiClient:
                     return Response(resp.status, dict(resp.headers.items()), claim_archive.read(resp, archive_max_bytes))
                 if pdf:
                     return Response(resp.status, dict(resp.headers.items()), _pdf_bytes(resp, pdf_max_bytes))
-                raw = resp.read() if max_bytes is None else resp.read(max_bytes + 1)
-                if max_bytes is not None and len(raw) > max_bytes:
-                    raise ApiError("Announcement feed is too large.")
+                limit = RESPONSE_MAX_BYTES if max_bytes is None else max_bytes
+                raw = resp.read(limit + 1)
+                if len(raw) > limit:
+                    raise ApiError("Nova returned a response that is too large.")
                 return Response(
                     status=resp.status,
                     headers=dict(resp.headers.items()),
@@ -209,9 +213,11 @@ class ApiClient:
                     exc.close()
             else:
                 try:
-                    raw = exc.read() if max_bytes is None else exc.read(max_bytes + 1)
+                    raw = exc.read(ERROR_MAX_BYTES + 1)
                 except (OSError, HTTPException):
                     raw = b""  # The status is known even when the body is not.
+                if len(raw) > ERROR_MAX_BYTES:
+                    raw = b""
             if pdf or archive or image or report_format:
                 body = {}
                 if len(raw) <= PDF_ERROR_MAX_BYTES and 'application/json' in exc.headers.get('Content-Type', '').lower():
@@ -351,7 +357,8 @@ class ApiClient:
         )
         try:
             with self.opener.open(request, timeout=self.timeout) as response:
-                return _decode_body(response.read(), response.headers.get("Content-Type", ""))
+                # Storage confirms an upload by its status; the body is not used.
+                response.read(ERROR_MAX_BYTES)
         except urllib.error.HTTPError as exc:
             raise ApiError("Photo upload was rejected.", status=exc.code) from None
         except (OSError, HTTPException, ValueError, RecursionError):

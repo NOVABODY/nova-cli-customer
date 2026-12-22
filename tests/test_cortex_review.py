@@ -19,7 +19,7 @@ class Opener:
     def open(self, request, timeout):
         self.requests.append(request)
         response = SimpleNamespace(status=200, headers={'Content-Type': 'application/json'},
-                                   read=lambda: json.dumps({'records': [], 'mapped': [], 'errors': [], 'skipped': 0, 'missing_columns': []}).encode())
+                                   read=lambda size=-1: json.dumps({'records': [], 'mapped': [], 'errors': [], 'skipped': 0, 'missing_columns': []}).encode())
         class Context:
             def __enter__(self):
                 return response

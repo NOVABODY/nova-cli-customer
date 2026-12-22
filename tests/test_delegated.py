@@ -26,7 +26,7 @@ class Response:
     def __init__(self, body):
         self.body = body
 
-    def read(self):
+    def read(self, size=-1):
         return json.dumps(self.body).encode()
 
     def __enter__(self):
