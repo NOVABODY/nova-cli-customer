@@ -411,3 +411,31 @@ def test_pave_image_streamed_oversize_is_bounded_before_signature_validation():
         client(response).request('GET', '/body-repair/pave/image',
             query={'storage_key': 'key', 'category': 'panel', 'idx': 0}, image=True, image_max_bytes=1024)
     assert caught.value.code == 'image_too_large' and response.limits == [1025]
+
+
+def named_zip(name, attributes):
+    import zipfile
+
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, 'w') as archive:
+        entry = zipfile.ZipInfo('receipt.pdf', date_time=(2026, 1, 2, 0, 0, 0))
+        entry.filename, entry.external_attr = name, attributes
+        archive.writestr(entry, b'original receipt')
+        archive.writestr('missing-files.txt', b'One scan is not available.')
+    return output.getvalue()
+
+
+@pytest.mark.parametrize('name,attributes,accepted', [
+    ('receipt.pdf', 0, True), ('receipt.pdf', 0o600 << 16, True), ('recibo-ñ.pdf', 0o100644 << 16, True),
+    ('receipt.pdf', 0o120777 << 16, False), ('receipt.pdf', 0o010644 << 16, False),
+    ('receipt\x1b[2K.pdf', 0, False), ('receipt\n.pdf', 0, False), ('receipt\x9b.pdf', 0, False),
+])
+def test_claim_zip_accepts_only_regular_entries_with_printable_names(name, attributes, accepted):
+    raw = named_zip(name, attributes)
+    api = client(Response(raw, 'application/zip', len(raw)))
+    path = '/body-repair/requests/BRR-1/documentation'
+    if accepted:
+        assert api.request('GET', path, archive=True) == raw
+    else:
+        with pytest.raises(ApiError):
+            api.request('GET', path, archive=True)
