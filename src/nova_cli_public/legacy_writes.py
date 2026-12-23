@@ -12,6 +12,7 @@ import os
 import re
 import stat
 import sys
+import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,7 @@ from nova_cli_public.legacy_reads import (
     vars_to_query,
 )
 from nova_cli_public.local_inputs import read_image
+from nova_cli_public.repair_consent import call
 
 PHOTO_COMMIT_PATHS = {
     "vehicle_report": "/vehicle-reports/{parent_id}/photos",
@@ -270,7 +272,7 @@ def cmd_work_order_create(args: argparse.Namespace) -> Any:
             "is_rush": args.rush or None,
         }
     )
-    return client_from_args(args).request("POST", "/work-orders/manual", json_body=body)
+    return call(client_from_args(args), "POST", "/work-orders/manual", json_body=body)
 
 
 def cmd_work_order_line_items_update(args: argparse.Namespace) -> Any:
@@ -323,6 +325,11 @@ def cmd_defect_create(args: argparse.Namespace) -> Any:
         "service_station_code",
     )
     body = clean_query({key: getattr(args, key) for key in fields})
+    if args.repeat_report_key is not None:
+        try:
+            body["repeat_report_key"] = str(uuid.UUID(args.repeat_report_key))
+        except ValueError as exc:
+            raise UsageError("Use a UUID for --repeat-report-key.") from exc
     for field, limit in (
         ("part", 40),
         ("defect_type", 40),
@@ -347,7 +354,7 @@ def cmd_defect_create(args: argparse.Namespace) -> Any:
         if not isinstance(details, dict):
             raise UsageError("Defect details must be a JSON object.")
         body["details"] = details
-    value = client_from_args(args).request("POST", "/defects", json_body=body)
+    value = call(client_from_args(args), "POST", "/defects", fields=body.keys() | {"accept_out_of_fmc_cost"}, json_body=body)
     if (not isinstance(value, dict)
             or not re.fullmatch(r"FD-[0-9]{1,100}", str(value.get("id", ""))) or int(value["id"][3:]) < 1
             or not re.fullmatch(r"VAN-[0-9]{1,100}", str(value.get("vehicle_id", "")))

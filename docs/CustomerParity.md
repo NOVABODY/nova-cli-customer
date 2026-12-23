@@ -7,11 +7,11 @@ Availability in discovery does not grant account access.
 
 | Workflow | Available actions |
 | --- | --- |
-| Fleet | List and read vans, decode VINs, create and update permitted van data, read fleet/rental companies, set a van's company. |
+| Fleet | List and read vans, read vans that need repair and one van's repair summary, decode VINs, create and update permitted van data, read fleet/rental companies, set a van's company. |
 | Fleet updates | Read queues and resolve permitted fleet issues. |
 | Reports | Read aggregate reports, repair ratings and problem queues, inspector/driver quality, scheduled fleet work, and daily work summaries; mark a daily summary as read. |
 | Notes and custody | Read and manage permitted van notes; read checkout history; check vans in or out with required evidence. |
-| Defects | Read catalog and defects, report and route a defect, read reviews, approve/reject a review, set cost, read photo references, and transfer permitted evidence. |
+| Defects | Read catalog and defects, report and route a defect, read reviews, approve/reject a review, answer DSP decision requests, read open defects by who must act, send repair groups automatically, mark rush, set cost, read photo references, and transfer permitted evidence. |
 | CMR/CNMR quotes | List, read, submit, withdraw, dismiss a line, and approve or reject a line with the current amount. |
 | Shop work | Read and create work orders; assign, schedule, accept, decline, release, cancel or complete eligible work; read activity and notes; manage supported repair-line fields. |
 | Repair requests | Read requests and repair-provider choices; preview provider choices; cancel eligible requests; dismiss a rental-routing reminder. |

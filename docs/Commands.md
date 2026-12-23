@@ -95,6 +95,17 @@ client support; the server checks current account access.
 | `nova defect set-category` | `set_defect_category` | remote_write | `nova:read nova:write` |
 | `nova defect update` | `update_defect_title` | remote_write | `nova:read nova:write` |
 | `nova defect set-cost` | `set_defect_cost` | remote_write | `nova:read nova:write` |
+| `nova defect actionable` | `list_actionable_defects` | remote_read | `nova:read` |
+| `nova defect attention-count` | `get_defect_attention_count` | remote_read | `nova:read` |
+| `nova defect auto-routing show` | `preview_defect_auto_routing` | remote_read | `nova:read` |
+| `nova defect auto-routing enable` | `enable_defect_auto_routing` | remote_write | `nova:read nova:write` |
+| `nova defect auto-routing disable` | `disable_defect_auto_routing` | remote_write | `nova:read nova:write` |
+| `nova defect flag-bundle` | `flag_defect_for_bundle` | remote_write | `nova:read nova:write` |
+| `nova decision-request list` | `list_decision_requests` | remote_read | `nova:read` |
+| `nova decision-request answer` | `answer_decision_request` | remote_write | `nova:read nova:write` |
+| `nova decision-request ask` | `ask_dsp_for_decision` | remote_write | `nova:read nova:write` |
+| `nova decision-request remind` | `remind_dsp_decision` | remote_write | `nova:read nova:write` |
+| `nova decision-request remind-all` | `remind_dsp_decisions` | remote_write | `nova:read nova:write` |
 | `nova inspection list` | `list_inspections` | remote_read | `nova:read` |
 | `nova inspection get` | `get_inspection` | remote_read | `nova:read` |
 | `nova body-repair pave-image` | `download_body_repair_pave_image` | remote_read, local_file_write | `nova:read` |
@@ -125,6 +136,8 @@ client support; the server checks current account access.
 | `nova vehicle update-note` | `update_vehicle_note` | remote_write | `nova:read nova:write` |
 | `nova vehicle delete-note` | `delete_vehicle_note` | remote_write | `nova:read nova:write` |
 | `nova vehicle set-fmc-company` | `set_vehicle_fmc_company` | remote_write | `nova:read nova:write` |
+| `nova vehicle repair-summary` | `get_vehicle_repair_summary` | remote_read | `nova:read` |
+| `nova vehicle needing-repair` | `list_vehicles_needing_repair` | remote_read | `nova:read` |
 | `nova health check` | `health_check` | remote_read | None |
 | `nova health ready` | `health_ready` | remote_read | None |
 | `nova search` | `search` | remote_read | `nova:read` |
@@ -173,12 +186,15 @@ client support; the server checks current account access.
 | `nova fleet-import apply` | `apply_fleet_import` | remote_write, local_file_read | `nova:read nova:write` |
 | `nova defect-routing shops` | `list_defect_routing_shops` | remote_read | `nova:read` |
 | `nova defect-routing resume` | `route_repair_request` | remote_write | `nova:read nova:write` |
+| `nova defect-routing route-external` | `route_repair_request_externally` | remote_write | `nova:read nova:write` |
+| `nova defect-routing accept-rental-rejection` | `accept_rental_rejection_cost` | remote_write | `nova:read nova:write` |
 | `nova defect-review queue` | `list_defect_review_queue` | remote_read | `nova:read` |
 | `nova defect-review history` | `list_defect_reviews` | remote_read | `nova:read` |
 | `nova defect-review approve` | `approve_defect_review` | remote_write | `nova:read nova:write` |
 | `nova defect-review reject` | `reject_defect_review` | remote_write | `nova:read nova:write` |
 | `nova defect-review outside-check` | `check_external_completion` | remote_read | `nova:read` |
 | `nova defect-review complete-externally` | `complete_defect_externally` | remote_write | `nova:read nova:write` |
+| `nova defect-review mark-rush` | `mark_defect_rush` | remote_write | `nova:read nova:write` |
 | `nova repair-request list` | `list_repair_requests` | remote_read | `nova:read` |
 | `nova repair-request get` | `get_repair_request` | remote_read | `nova:read` |
 | `nova repair-request external-vendor-options` | `list_repair_request_external_vendor_options` | remote_read | `nova:read` |
@@ -258,6 +274,8 @@ Use `defect-routing shops --vehicle-id VAN-7 --repair-type mechanical` to check 
 `eligible_for_repair_type` value. Use the existing `defect-review approve FD-7 --vendor-workshop-id 3`
 for an unapproved defect. Use `defect-routing resume RR-7 --vendor-workshop-id 3` for an open request.
 Both new tools require fresh consent for `vendor_workshops.list.v1` and `repair_requests.route.v1`.
+Rush needs `--rush --rush-acknowledged`. Add `--accept-out-of-fmc-cost` or `--accept-dsp-responsibility` only after the
+user accepts the cost. See [Open defects and DSP decisions](../README.md#open-defects-and-dsp-decisions).
 A successful approval can wait for rental approval; inspect the returned routing state.
 
 | Command | MCP tool | Effects | Scope |

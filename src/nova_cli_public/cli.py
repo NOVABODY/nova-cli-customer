@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from nova_cli_public import __version__, delegated
 from nova_cli_public.client import ApiClient
 from nova_cli_public.config import ConfigStore, require_profile_name
-from nova_cli_public.errors import ApiError, NovaCliError
+from nova_cli_public.errors import ApiError, GuidedApiError, NovaCliError
 from nova_cli_public.events import cursor_reset_detail
 from nova_cli_public.locking import profile_lock
 from nova_cli_public.output import emit, safe_text
@@ -222,7 +222,7 @@ def main(argv=None):
         if (
             mutation
             and isinstance(exc, ApiError)
-            and (exc.status in (400, 409, 422) or exc.code == "outcome_unknown")
+            and (exc.status in (400, 409, 422) or exc.code == "outcome_unknown" or isinstance(exc, GuidedApiError))
         ):
             value = {
                 "ok": False,
@@ -234,12 +234,15 @@ def main(argv=None):
                 )
             else:
                 value["error"]["detail"] = exc.detail
+            if isinstance(exc, GuidedApiError):
+                value["error"]["message"] = str(exc)
             print(json.dumps(value), file=sys.stderr)
             return exc.exit_code
         message = (
-            f"Nova request failed (HTTP {exc.status})." if isinstance(exc, ApiError) else str(exc)
+            f"Nova request failed (HTTP {exc.status})."
+            if isinstance(exc, ApiError) and not isinstance(exc, GuidedApiError) else str(exc)
         )
-        if isinstance(exc, ApiError) and exc.status == 403 and (getattr(args, "read_command", None) or getattr(args, "rating_tool", None)):
+        if isinstance(exc, ApiError) and exc.status == 403 and not isinstance(exc, GuidedApiError) and (getattr(args, "read_command", None) or getattr(args, "rating_tool", None)):
             from nova_cli_public.reads import BY_COMMAND
             from nova_cli_public.shop_ratings import GRANTS
             if getattr(args, 'rating_tool', None):
