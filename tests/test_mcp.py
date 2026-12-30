@@ -9,6 +9,7 @@ import pytest
 from mcp import ClientSession, StdioServerParameters, types
 from mcp.client.stdio import stdio_client
 
+from nova_cli_public import __version__
 from nova_cli_public.errors import ApiError
 from nova_cli_public.errors import ApiError as ResponseError
 from nova_cli_public.fleet import DelegatedService
@@ -115,7 +116,7 @@ def test_real_stdio_discovery_list_get_and_legacy_denial(tmp_path):
             env={**os.environ, "PYTHONPATH": str(Path(__file__).parents[1] / "src")},
         )
         async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
-            await session.initialize()
+            assert (await session.initialize()).serverInfo.version == __version__
             tools = (await session.list_tools()).tools
             assert {"list_repair_requests", "get_repair_request", "list_repair_request_external_vendor_options"} <= {tool.name for tool in tools}
             assert "set_defect_cost" in {tool.name for tool in tools}
