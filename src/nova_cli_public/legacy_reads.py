@@ -109,9 +109,25 @@ def cmd_vehicle_get(args: argparse.Namespace) -> Any:
     return client.request("GET", f"/vehicles/{args.vehicle_id}")
 
 
+def check_rental_filter(value, ownership, due_by):
+    """An older API ignores these filters. Do not pass off its full list as the filtered one."""
+    if not (ownership or due_by):
+        return value
+    items = value.get('items') if isinstance(value, dict) else None
+    if not isinstance(items, list) or not all(
+            isinstance(item, dict)
+            and (ownership is None or item.get('ownership') == ownership)
+            and (due_by is None or str(item.get('rental_due_back') or '9999') <= due_by)
+            for item in items):
+        raise ApiError('This Nova Fora server does not have the rental filters yet. '
+                       'Without ownership and rental_due_by, the list still works.', code='not_available_yet')
+    return value
+
+
 def cmd_vehicle_list(args: argparse.Namespace) -> Any:
     client = client_from_args(args)
-    query = vars_to_query(args, ["search", "dsp_id", "page", "per_page", "fleet_id", "grounded"])
+    query = vars_to_query(args, ["search", "dsp_id", "page", "per_page", "fleet_id", "grounded",
+                                 "ownership", "rental_due_by"])
     if args.status == "active":
         query["is_active"] = True
     elif args.status == "inactive":
@@ -120,7 +136,8 @@ def cmd_vehicle_list(args: argparse.Namespace) -> Any:
         query["include_inactive"] = True
     elif args.status == "grounded":
         query["grounded"] = True
-    return client.request("GET", "/vehicles", query=query)
+    return check_rental_filter(client.request("GET", "/vehicles", query=query),
+                               query.get("ownership"), query.get("rental_due_by"))
 
 
 def cmd_defect_catalog(args: argparse.Namespace) -> Any:

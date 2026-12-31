@@ -24,4 +24,8 @@ RESULT_GUIDANCE = (
     "what was approved if the record confirms an approval, such as a quote. A shop assignment "
     "or a work order number alone does not prove acceptance. If the records conflict or omit "
     "the outcome, say which status is unclear."
+    "\n\n"
+    "A rental van can have a due-back date. When a person adds a rental, ask when it is due back. "
+    "When a rental is due or going back, offer to record the return, and offer a return PAVE scan "
+    "only if the van's scan data says that one can be requested."
 )

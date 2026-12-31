@@ -305,7 +305,7 @@ def input_model(entry, *, mcp=False):
             constraints = {"ge": 1, "le": 720}
         if name == "tz_offset_minutes":
             constraints = {"ge": -840, "le": 840}
-        if name in ("date_from", "date_to"):
+        if name in ("date_from", "date_to", "rental_due_by"):
             value_type = Annotated[str, AfterValidator(handlers.iso_date_arg)]
             constraints["pattern"] = r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
         if name in (

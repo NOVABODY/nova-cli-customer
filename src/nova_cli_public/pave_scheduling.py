@@ -28,7 +28,11 @@ class Closed(BaseModel):
 
 class RequestScan(Closed):
     vehicle_id: Vehicle
-    inspection_type: Inspection = 'fleet_improvement_fund'
+    inspection_type: Inspection = Field(default='fleet_improvement_fund', description=(
+        'Use rental_return for a rental van that is going back to the rental company.'))
+    preferred_at: AwareDatetime | None = Field(default=None, strict=False, description=(
+        'The date and time the fleet wants, with a UTC offset. Not in the past. The scan has no day until staff or the '
+        'shop sets one.'))
 
 
 class CancelRequest(Closed):
@@ -121,6 +125,9 @@ def validate_result(name, value, arguments=None):
         raise ValueError()
     if name == 'request_vehicle_pave_scan' and value.get('state') not in ('requested', 'scheduled', 'unavailable'):
         raise ValueError()
+    wanted = (arguments or {}).get('preferred_at') if name == 'request_vehicle_pave_scan' else None
+    if wanted and datetime.fromisoformat(value['preferred_at']) != datetime.fromisoformat(wanted):
+        raise ValueError()
     if name in WRITES and arguments and 'booking_id' in arguments and value['id'] != arguments['booking_id']:
         raise ValueError()
     field = ('scheduled_at' if name.startswith('set_') else 'cancelled_at' if name.startswith('cancel_')
@@ -160,6 +167,11 @@ def command(args):
     return execute(client_from_args(args), name, values)
 
 
+REQUEST_COPY = (
+    'Ask for a PAVE scan of one van. For a rental van that is going back, use inspection_type=rental_return and put the '
+    'time the person wants in preferred_at. First read return_scan in list_vehicle_pave_reports: can_schedule must be '
+    'true, and state=done means that no scan is needed. return_scan is null when the DSP has no saved PAVE link. The '
+    'request has no day until staff or the shop schedules it. ' + UNKNOWN)
 COMMANDS = []
 for action, tool, grant, model, method, _path in SPECS:
     arguments = []
@@ -168,11 +180,13 @@ for action, tool, grant, model, method, _path in SPECS:
         flags = [key] if key.endswith('_id') else ['--' + key.replace('_', '-')]
         if key == 'booking_id' or key == 'window_hours':
             options['type'] = 'int'
+        if field.description:
+            options['help'] = field.description
         if not key.endswith('_id') and field.is_required():
             options['required'] = True
         arguments.append((flags, options))
     COMMANDS.append({'command': 'pave-scan ' + action, 'tool': tool, 'grant': grant,
-        'description': 'Read or change the PAVE scan schedule within your role. A request has no date until staff or the shop schedules it. ' + UNKNOWN,
+        'description': REQUEST_COPY if tool == 'request_vehicle_pave_scan' else 'Read or change the PAVE scan schedule within your role. A request has no date until staff or the shop schedules it. ' + UNKNOWN,
         'arguments': arguments, 'groups': [], 'handler': command, 'defaults': {'pave_schedule_tool': tool},
         'scope': 'nova:read nova:write' if tool in WRITES else 'nova:read',
         'effect': 'remote_write' if tool in WRITES else 'remote_read'})

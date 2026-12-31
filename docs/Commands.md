@@ -132,6 +132,7 @@ client support; the server checks current account access.
 | `nova vehicle check-in` | `check_in_vehicle` | remote_write, local_file_read | `nova:read nova:write` |
 | `nova vehicle create` | `create_vehicle` | remote_write | `nova:read nova:write` |
 | `nova vehicle decode-vin` | `decode_vehicle_vin` | remote_read | `nova:read` |
+| `nova vehicle return` | `return_rental_vehicle` | remote_write | `nova:read nova:write` |
 | `nova vehicle update` | `update_vehicle` | remote_write | `nova:read nova:write` |
 | `nova vehicle update-note` | `update_vehicle_note` | remote_write | `nova:read nova:write` |
 | `nova vehicle delete-note` | `delete_vehicle_note` | remote_write | `nova:read nova:write` |
