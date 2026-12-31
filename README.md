@@ -646,6 +646,24 @@ redo links. A person must complete the scan. Provider fees can apply.
 After an unknown outcome, read the van or Body request before trying again.
 A submitted request does not prove shop acceptance or a completed scan.
 
+### Rental vans
+
+- `vehicle update VAN-7 --data '{"rental_due_back":"2027-01-15"}'` sets the due-back date
+  of a rental van. `null` clears it. It never returns the van. `vehicle create` accepts it too.
+- `vehicle list --rental-due-by 2027-01-15` lists the active rentals due back by that date.
+  `vehicle list --ownership rental --status inactive` lists past rentals. A fleet ID is free
+  when no active van uses it.
+- `vehicle create` with `"ownership":"rental"` and the VIN of a past rental of the DSP puts
+  that van back in the fleet on its own record.
+- `vehicle return VAN-7 --returned-on 2026-12-31` records that the van went back. It leaves
+  the active fleet. `--undo` corrects a mistake. The MCP tool is `return_rental_vehicle`. It
+  uses `vehicles.update.v1`.
+- `pave-scan request VAN-7 --inspection-type rental_return --preferred-at
+  2027-01-02T15:00:00Z` asks for a return scan. Read `return_scan` in
+  `vehicle pave-reports VAN-7` first: `can_schedule` must be true.
+
+An older Nova Fora server refuses the list filters with `not_available_yet`.
+
 ### Scan-team requests and scheduling
 
 Use `pave-scan request VAN-7` to ask the scan team to scan a van. Read

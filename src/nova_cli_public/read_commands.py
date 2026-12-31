@@ -566,6 +566,9 @@ for entry in READ_COMMANDS:
         entry["arguments"] += [
             (["--fleet-id"], {}),
             (["--grounded"], {"action": "store_true", "default": None}),
+            (["--ownership"], {"choices": ["amazon_owned", "amazon_leased", "dsp_owned", "rental"],
+                "help": "Use rental with status inactive to see past rentals and their fleet IDs."}),
+            (["--rental-due-by"], {"type": "iso_date_arg", "help": "Active rental vans due back on or before this date (YYYY-MM-DD), the earliest first."}),
         ]
     elif entry["command"] == "defect list":
         entry["arguments"] += [(["--include-available"], {"action": "BooleanOptionalAction", "default": True})]
